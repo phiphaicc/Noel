@@ -191,13 +191,31 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 22px;
-      padding: 20px 16px;
+      padding: 24px 16px 20px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: repeating-linear-gradient(
+        135deg,
+        #ef4444 0 12px,
+        #f8fafc 12px 24px,
+        #22c55e 24px 36px,
+        #f8fafc 36px 48px
+      );
+      opacity: 0.9;
     }
 
     .header {
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .header h1 {
@@ -210,8 +228,21 @@
     }
 
     .header p {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .countdown-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.2px;
     }
 
     /* ===== SECTIONS ===== */
@@ -641,8 +672,9 @@
 
   <main class="container">
     <header class="header">
-      <h1>🎄 Cây Thông Noel Bằng Tên</h1>
-      <p>Nhấp nháy theo beat nhạc • Đổi theme • Xuất ảnh Story 9:16</p>
+      <h1>🎀🎄 Cây Thông Noel Bằng Tên 🎄🎀</h1>
+      <p>Chạm cây bắn pháo hoa • Đổi theme • Xuất ảnh Story 9:16</p>
+      <div id="noel-countdown" class="countdown-pill">⏳ Đang tính thời gian tới Noel...</div>
     </header>
 
     <!-- KHU 1: NHẬP TÊN & LỜI CHÚC -->
@@ -654,12 +686,13 @@
       </div>
       <div class="input-row">
         <input id="wish-input" class="text-input" type="text" maxlength="70" placeholder="Lời chúc riêng (tùy chọn)..." autocomplete="off" />
+        <button id="random-wish-btn" class="pill-btn" type="button" title="Gợi ý lời chúc Noel">🎲 Gợi ý</button>
       </div>
     </section>
 
-    <!-- KHU 2: THEME & TỐC ĐỘ -->
+    <!-- KHU 2: THEME, KIỂU CÂY & TỐC ĐỘ -->
     <section class="section-box">
-      <div class="section-label"><span>2. Giao diện &amp; Tốc độ</span></div>
+      <div class="section-label"><span>2. Giao diện &amp; Kiểu cây</span></div>
       <div class="control-grid">
         <div class="pill-row">
           <span class="pill-title">Theme:</span>
@@ -667,6 +700,12 @@
           <button class="pill-btn theme-btn" data-theme="frozen">❄️ Băng giá</button>
           <button class="pill-btn theme-btn" data-theme="pink">🌸 Hồng</button>
           <button class="pill-btn theme-btn" data-theme="cyber">⚡ Cyber</button>
+        </div>
+        <div class="pill-row">
+          <span class="pill-title">Kiểu:</span>
+          <button class="pill-btn style-btn active" data-style="classic">✨ Cổ điển</button>
+          <button class="pill-btn style-btn" data-style="led">🔴 Đèn LED</button>
+          <button class="pill-btn style-btn" data-style="heart">💖 Trái tim</button>
         </div>
         <div class="pill-row">
           <span class="pill-title">Tốc độ:</span>
@@ -735,6 +774,7 @@
 
     const nameInput = document.getElementById("name-input");
     const wishInput = document.getElementById("wish-input");
+    const randomWishBtn = document.getElementById("random-wish-btn");
     const buildBtn = document.getElementById("build-btn");
     const musicBtn = document.getElementById("music-btn");
     const storyBtn = document.getElementById("story-btn");
@@ -744,8 +784,10 @@
     const treeOutput = document.getElementById("tree-output");
     const wishBanner = document.getElementById("wish-banner");
     const toastEl = document.getElementById("toast");
+    const countdownEl = document.getElementById("noel-countdown");
     const speedBtns = document.querySelectorAll(".speed-btn");
     const themeBtns = document.querySelectorAll(".theme-btn");
+    const styleBtns = document.querySelectorAll(".style-btn");
 
     // Theme palettes (CSS classes + hex for Story canvas)
     const THEMES = {
@@ -784,12 +826,67 @@
     };
 
     let currentTheme = "classic";
+    let currentStyle = "classic";
     let stepDelay = 30;
     let animationToken = 0;
     let plainTextTree = "";
     let lastRenderedLines = [];
     let lastRenderedName = "";
     let lastRenderedWish = "";
+
+    const SAMPLE_WISHES = [
+      "🎄 Chúc bạn Noel ấm áp, ví dày hơn tuyết rơi! ❄️💸",
+      "🎅 Giáng Sinh an lành, sớm có người yêu đi chơi Noel nhé! 💘",
+      "✨ Merry Christmas! Chúc mọi điều ước đêm Noel đều thành hiện thực 🌟",
+      "🎁 Noel này không lạnh vì đã có cây thông mang tên bạn ❤️",
+      "⛄ Chúc bạn một mùa Giáng Sinh bình an, vui vẻ và thật nhiều quà! 🎉",
+    ];
+    let sampleWishIdx = 0;
+
+    // Christmas countdown
+    function updateCountdown() {
+      const now = new Date();
+      let target = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+      if (now.getMonth() === 11 && now.getDate() === 25) {
+        countdownEl.textContent = "🎉 Chúc Mừng Giáng Sinh! Hôm nay là Noel 🎄";
+        return;
+      }
+      if (now > target) target = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
+      const diff = target - now;
+      const d = Math.floor(diff / 86400000);
+      const h = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      countdownEl.textContent = `⏳ Còn ${d} ngày ${h}:${m}:${s} tới Giáng Sinh 🎄`;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Lightweight Web Audio bell chime (separate from MP3 <audio>)
+    let chimeCtx = null;
+    function playJingleBell() {
+      try {
+        if (!chimeCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          chimeCtx = new AC();
+        }
+        if (chimeCtx.state === "suspended") chimeCtx.resume();
+        const now = chimeCtx.currentTime;
+        [1318.5, 1567.98].forEach((freq, idx) => {
+          const osc = chimeCtx.createOscillator();
+          const gain = chimeCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.linearRampToValueAtTime(0.1, now + idx * 0.08 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + idx * 0.08 + 0.45);
+          osc.connect(gain);
+          gain.connect(chimeCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.48);
+        });
+      } catch {}
+    }
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -820,14 +917,16 @@
       wishBanner.textContent = "";
 
       const theme = THEMES[currentTheme] || THEMES.classic;
-      const linesPlain = ["⭐"];
+      const topIcon = currentStyle === "heart" ? "💝" : "⭐";
+      const ledDots = ["🔴", "🟡", "🟢", "🔵"];
+      const linesPlain = [topIcon];
       lastRenderedLines = [];
       lastRenderedName = name;
       lastRenderedWish = wishText;
 
       const starSpan = document.createElement("span");
       starSpan.className = "star-line";
-      starSpan.textContent = "⭐";
+      starSpan.textContent = topIcon;
       treeOutput.appendChild(starSpan);
       await sleep(stepDelay * 4);
       if (token !== animationToken) return;
@@ -844,9 +943,19 @@
         const leftOrnCls = theme.ornaments[i % theme.ornaments.length];
         const rightOrnCls = theme.ornaments[(i + 1) % theme.ornaments.length];
 
+        let leftSym = "*";
+        let rightSym = "*";
+        if (currentStyle === "led") {
+          leftSym = ledDots[i % ledDots.length];
+          rightSym = ledDots[(i + 2) % ledDots.length];
+        } else if (currentStyle === "heart") {
+          leftSym = i % 2 === 0 ? "💖" : "✨";
+          rightSym = i % 2 === 0 ? "💖" : "✨";
+        }
+
         const leftOrn = document.createElement("span");
         leftOrn.className = `ornament ${leftOrnCls}`;
-        leftOrn.textContent = "*";
+        leftOrn.textContent = leftSym;
         rowEl.appendChild(leftOrn);
         await sleep(stepDelay);
         if (token !== animationToken) return;
@@ -863,13 +972,15 @@
 
         const rightOrn = document.createElement("span");
         rightOrn.className = `ornament delay ${rightOrnCls}`;
-        rightOrn.textContent = "*";
+        rightOrn.textContent = rightSym;
         rowEl.appendChild(rightOrn);
         await sleep(stepDelay);
 
-        linesPlain.push(`*${slice}*`);
+        linesPlain.push(`${leftSym}${slice}${rightSym}`);
         lastRenderedLines.push({
           slice,
+          leftSym,
+          rightSym,
           leafHex: theme.hexLeaves[i % theme.hexLeaves.length],
           leftHex: theme.hexOrn[i % theme.hexOrn.length],
           rightHex: theme.hexOrn[(i + 1) % theme.hexOrn.length],
@@ -1208,15 +1319,17 @@
       c.fillStyle = "#ffd166";
       c.shadowColor = "#ffd166";
       c.shadowBlur = 24;
-      c.fillText("⭐", w / 2, y);
+      c.fillText(currentStyle === "heart" ? "💝" : "⭐", w / 2, y);
       c.restore();
       y += lineH * 1.15;
 
       c.font = `bold ${fontSize}px ui-monospace, Menlo, Consolas, monospace`;
       for (const row of lastRenderedLines) {
-        const fullText = `*${row.slice}*`;
+        const lSym = row.leftSym || "*";
+        const rSym = row.rightSym || "*";
+        const fullText = `${lSym}${row.slice}${rSym}`;
         const fullW = c.measureText(fullText).width;
-        const starW = c.measureText("*").width;
+        const leftW = c.measureText(lSym).width;
         const bodyW = c.measureText(row.slice).width;
         const startX = (w - fullW) / 2;
 
@@ -1225,17 +1338,17 @@
         c.shadowColor = row.leftHex;
         c.shadowBlur = 12;
         c.fillStyle = row.leftHex;
-        c.fillText("*", startX, y);
+        c.fillText(lSym, startX, y);
         c.restore();
 
         c.fillStyle = row.leafHex;
-        c.fillText(row.slice, startX + starW, y);
+        c.fillText(row.slice, startX + leftW, y);
 
         c.save();
         c.shadowColor = row.rightHex;
         c.shadowBlur = 12;
         c.fillStyle = row.rightHex;
-        c.fillText("*", startX + starW + bodyW, y);
+        c.fillText(rSym, startX + leftW + bodyW, y);
         c.restore();
         y += lineH;
       }
@@ -1292,10 +1405,18 @@
       }
       nameInput.value = enteredName;
       giftOverlay.classList.add("hidden");
+      playJingleBell();
       spawnFirework(window.innerWidth / 2, window.innerHeight / 2, 50);
       if (!userMutedMusic) startMusic();
       renderTree(enteredName, wishInput.value);
     }
+
+    randomWishBtn.addEventListener("click", () => {
+      wishInput.value = SAMPLE_WISHES[sampleWishIdx % SAMPLE_WISHES.length];
+      sampleWishIdx++;
+      if (lastRenderedName) renderTree(nameInput.value, wishInput.value);
+      showToast("🎲 Đã chọn 1 lời chúc Noel!");
+    });
 
     giftBoxBtn.addEventListener("click", openGift);
     giftOpenBtn.addEventListener("click", openGift);
@@ -1328,6 +1449,15 @@
       });
     });
 
+    styleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        styleBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentStyle = btn.dataset.style;
+        renderTree(nameInput.value, wishInput.value);
+      });
+    });
+
     speedBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         speedBtns.forEach((b) => b.classList.remove("active"));
@@ -1349,6 +1479,7 @@
     });
 
     treeStage.addEventListener("pointerdown", (e) => {
+      playJingleBell();
       spawnFirework(e.clientX, e.clientY, 36);
     });
 
