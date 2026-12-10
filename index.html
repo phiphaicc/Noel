@@ -401,14 +401,13 @@
       height: 12px;
       border-radius: 50% 50% 55% 55%;
       position: relative;
-      will-change: transform, opacity;
       animation: bulbBlink 1.3s ease-in-out infinite alternate;
     }
 
-    .bulb:nth-child(4n+1) { background: #ff5964; box-shadow: 0 0 10px #ff5964; animation-delay: 0s; }
-    .bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 0 10px #ffd166; animation-delay: 0.35s; }
-    .bulb:nth-child(4n+3) { background: #4ade80; box-shadow: 0 0 10px #4ade80; animation-delay: 0.7s; }
-    .bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 10px #38bdf8; animation-delay: 1.05s; }
+    .bulb:nth-child(4n+1) { background: #ff5964; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd166; animation-delay: 0.35s; }
+    .bulb:nth-child(4n+3) { background: #4ade80; animation-delay: 0.7s; }
+    .bulb:nth-child(4n+4) { background: #38bdf8; animation-delay: 1.05s; }
 
     @keyframes bulbBlink {
       0% { opacity: 0.45; transform: scale(0.9); }
@@ -509,8 +508,6 @@
     .ornament {
       display: inline-block;
       font-weight: 700;
-      will-change: opacity;
-      animation: twinkle 1.2s ease-in-out infinite alternate;
     }
 
     .ornament.delay {
@@ -564,7 +561,7 @@
     .stage-photo-wrap {
       position: relative;
       z-index: 2;
-      margin-top: 12px;
+      margin: 2px 0 10px;
       display: none;
       align-items: center;
       justify-content: center;
@@ -833,11 +830,11 @@
         📱 Trình xem trước của iPhone đang tắt JavaScript.<br />
         Hãy bấm nút <strong>Chia sẻ</strong> (ô vuông có mũi tên ở góc dưới) → chọn <strong>Mở trong Safari</strong> để chạy hiệu ứng &amp; nghe nhạc nhé!
       </div>
-      <div id="tree-output" class="tree-output"></div>
-      <button id="tiktok-start-btn" class="tiktok-start-btn" type="button">▶ Bắt đầu quay 🎬</button>
       <div id="stage-photo-wrap" class="stage-photo-wrap">
         <img id="stage-photo" class="stage-photo" alt="Ảnh kỷ niệm" />
       </div>
+      <div id="tree-output" class="tree-output"></div>
+      <button id="tiktok-start-btn" class="tiktok-start-btn" type="button">▶ Bắt đầu quay 🎬</button>
       <div id="wish-banner" class="wish-banner"></div>
     </section>
 
@@ -1218,7 +1215,11 @@
       }
     }
 
-    function drawFx() {
+    let lastFxFrame = 0;
+    function drawFx(now) {
+      requestAnimationFrame(drawFx);
+      if (now - lastFxFrame < 32) return;
+      lastFxFrame = now;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Snow
@@ -1255,13 +1256,11 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-
-      requestAnimationFrame(drawFx);
     }
 
     window.addEventListener("resize", resizeFx);
     resizeFx();
-    drawFx();
+    requestAnimationFrame(drawFx);
 
     // ===== STORY 9:16 PNG EXPORT (FESTIVE CARD) =====
     function drawRoundedRect(c, x, y, width, height, radius) {
@@ -1418,7 +1417,7 @@
       // 8. Christmas Tree text with glow (auto-fit both width & height inside card)
       const maxChars = lastRenderedName.length + 2;
       const totalLineUnits = lastRenderedLines.length + 4.15;
-      const photoReserve = uploadedPhotoImg ? 175 : 0;
+      const photoReserve = uploadedPhotoImg ? 185 : 0;
       const availW = cardW - 190;
       const availH = cardH - 250 - photoReserve;
       const maxFontByWidth = Math.floor(availW / Math.max(8, maxChars * 0.62));
@@ -1427,6 +1426,36 @@
       const lineH = fontSize * 1.42;
       const treeTotalH = totalLineUnits * lineH;
       let y = cardY + 95 + Math.max(0, (availH - treeTotalH) / 2);
+
+      // Optional user photo ornament at the TOP of the tree
+      if (uploadedPhotoImg) {
+        const photoR = 72;
+        const px = w / 2;
+        const py = y - 16 + photoR;
+        c.save();
+        c.beginPath();
+        c.arc(px, py, photoR, 0, Math.PI * 2);
+        c.closePath();
+        c.clip();
+        const iw = uploadedPhotoImg.width;
+        const ih = uploadedPhotoImg.height;
+        const scale = Math.max((photoR * 2) / iw, (photoR * 2) / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        c.drawImage(uploadedPhotoImg, px - dw / 2, py - dh / 2, dw, dh);
+        c.restore();
+
+        c.save();
+        c.beginPath();
+        c.arc(px, py, photoR, 0, Math.PI * 2);
+        c.lineWidth = 5;
+        c.strokeStyle = theme.accent;
+        c.shadowColor = theme.accent;
+        c.shadowBlur = 14;
+        c.stroke();
+        c.restore();
+        y = py + photoR + 58;
+      }
 
       // Star halo
       c.save();
@@ -1482,36 +1511,6 @@
       for (let t = 0; t < 3; t++) {
         c.fillText("[###]", w / 2, y);
         y += lineH;
-      }
-
-      // 8.5 Optional user photo ornament
-      if (uploadedPhotoImg) {
-        const photoR = 72;
-        const px = w / 2;
-        const py = y + photoR + 12;
-        c.save();
-        c.beginPath();
-        c.arc(px, py, photoR, 0, Math.PI * 2);
-        c.closePath();
-        c.clip();
-        const iw = uploadedPhotoImg.width;
-        const ih = uploadedPhotoImg.height;
-        const scale = Math.max((photoR * 2) / iw, (photoR * 2) / ih);
-        const dw = iw * scale;
-        const dh = ih * scale;
-        c.drawImage(uploadedPhotoImg, px - dw / 2, py - dh / 2, dw, dh);
-        c.restore();
-
-        c.save();
-        c.beginPath();
-        c.arc(px, py, photoR, 0, Math.PI * 2);
-        c.lineWidth = 5;
-        c.strokeStyle = theme.accent;
-        c.shadowColor = theme.accent;
-        c.shadowBlur = 14;
-        c.stroke();
-        c.restore();
-        y = py + photoR + 18;
       }
 
       // 9. Wish banner cleanly below trunk inside card
