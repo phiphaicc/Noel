@@ -515,7 +515,7 @@
 
     .joy-left { left: 16px; }
     .joy-left.hidden { display: none; }
-    .joy-right { right: 16px; border-color: rgba(239, 68, 68, 0.4); }
+    .joy-right { right: 18px; bottom: 82px; border-color: rgba(239, 68, 68, 0.45); }
 
     .joy-knob {
       position: absolute;
@@ -531,8 +531,12 @@
     }
 
     .joy-right .joy-knob {
-      background: rgba(239, 68, 68, 0.35);
-      border-color: rgba(248, 113, 113, 0.8);
+      background: rgba(239, 68, 68, 0.42);
+      border-color: rgba(248, 113, 113, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
     }
 
     .touch-action-btn {
@@ -540,18 +544,35 @@
       right: 18px;
       pointer-events: auto;
       border-radius: 50%;
-      width: 48px;
-      height: 48px;
-      border: 1.5px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.84);
+      width: 50px;
+      height: 50px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.86);
       color: #fff;
       font-size: 0.68rem;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
-    #btn-dash { bottom: 204px; border-color: rgba(168, 85, 247, 0.7); }
-    #btn-reload { bottom: 204px; right: 74px; border-color: rgba(245, 158, 11, 0.7); }
+    .touch-action-btn:active { transform: scale(0.92); }
+
+    #btn-fire {
+      bottom: 214px;
+      right: 22px;
+      width: 62px;
+      height: 62px;
+      font-size: 0.82rem;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.85), rgba(185, 28, 28, 0.9));
+      border: 2px solid #fca5a5;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.45);
+    }
+
+    #btn-dash { bottom: 162px; right: 148px; border-color: rgba(168, 85, 247, 0.75); }
+    #btn-reload { bottom: 218px; right: 98px; border-color: rgba(245, 158, 11, 0.75); }
 
     /* Result Modal */
     .result-modal {
@@ -672,6 +693,7 @@
       <div class="center-hud">
         <div class="score-pill" id="score-pill">Xanh 0 - 0 Đỏ</div>
         <div class="hud-top-btns">
+          <button id="aim-assist-btn" class="mini-btn">🎯 Aim Hỗ Trợ: BẬT</button>
           <button id="pad-toggle-btn" class="mini-btn">⌨️ WASD</button>
           <button id="sound-btn" class="mini-btn">🔊 Tiếng</button>
           <button id="fs-btn" class="mini-btn">⛶ Full</button>
@@ -718,7 +740,8 @@
       <button class="wasd-key key-d" data-dir="d">D</button>
     </div>
     <div id="joy-left" class="joy-zone joy-left hidden"><div class="joy-knob" id="knob-left"></div></div>
-    <div id="joy-right" class="joy-zone joy-right"><div class="joy-knob" id="knob-right"></div></div>
+    <div id="joy-right" class="joy-zone joy-right"><div class="joy-knob" id="knob-right">🎯</div></div>
+    <button id="btn-fire" class="touch-action-btn">🔥 BẮN</button>
     <button id="btn-dash" class="touch-action-btn">DASH</button>
     <button id="btn-reload" class="touch-action-btn">NẠP</button>
   </div>
@@ -886,6 +909,7 @@
     const slotRail = document.getElementById("slot-rail");
     const slotMini = document.getElementById("slot-mini");
 
+    const aimAssistBtn = document.getElementById("aim-assist-btn");
     const padToggleBtn = document.getElementById("pad-toggle-btn");
     const soundBtn = document.getElementById("sound-btn");
     const fsBtn = document.getElementById("fs-btn");
@@ -975,12 +999,15 @@
     let screenShake = 0;
     let pickupTimer = 0;
     let useWasdButtons = true;
+    let aimAssistEnabled = true;
+    let lockedTarget = null;
 
     const keys = {};
     const touchWasd = { w: false, a: false, s: false, d: false };
     let mouseX = 0, mouseY = 0, mouseDown = false;
     let joyMove = { x: 0, y: 0 };
     let joyAim = { x: 0, y: 0, active: false, fire: false };
+    let touchQuickFire = false;
     let wantDash = false;
     let wantReload = false;
     let wantWeapon = -1;
@@ -1622,6 +1649,32 @@
       return { mx, my, ang: Math.atan2(dy, dx), shoot: !blocked && dist < 700, dash: bot.hp < 50 && Math.random() < 0.02, reload: false, wep: -1 };
     }
 
+    function findAimAssistTarget(me, rawAng, coneRad) {
+      let best = null;
+      let bestScore = Infinity;
+      const candidates = isCoopMode
+        ? enemies
+        : players.filter((pl) => pl.team !== me.team && pl.hp > 0);
+
+      for (const t of candidates) {
+        const dx = t.x - me.x;
+        const dy = t.y - me.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 820) continue;
+        const angTo = Math.atan2(dy, dx);
+        if (coneRad < Math.PI) {
+          const diff = Math.abs(Math.atan2(Math.sin(angTo - rawAng), Math.cos(angTo - rawAng)));
+          if (diff > coneRad) continue;
+        }
+        if (findFirstObstacleHit(me.x, me.y, t.x, t.y)) continue;
+        if (dist < bestScore) {
+          bestScore = dist;
+          best = { target: t, ang: angTo };
+        }
+      }
+      return best;
+    }
+
     function getLocalInput() {
       let mx = joyMove.x;
       let my = joyMove.y;
@@ -1634,13 +1687,39 @@
       const camX = Math.max(0, Math.min(WORLD_W - canvas.width, me.x - canvas.width / 2));
       const camY = Math.max(0, Math.min(WORLD_H - canvas.height, me.y - canvas.height / 2));
       let ang = me.angle;
-      let shoot = mouseDown;
+      let shoot = mouseDown || touchQuickFire;
+      lockedTarget = null;
+
       if (joyAim.active) {
-        ang = Math.atan2(joyAim.y, joyAim.x);
-        shoot = joyAim.fire;
+        const rawAng = Math.atan2(joyAim.y, joyAim.x);
+        if (aimAssistEnabled) {
+          const assist = findAimAssistTarget(me, rawAng, 0.65);
+          if (assist) {
+            ang = assist.ang;
+            lockedTarget = assist.target;
+          } else {
+            ang = rawAng;
+          }
+        } else {
+          ang = rawAng;
+        }
+        shoot = joyAim.fire || touchQuickFire;
+      } else if (touchQuickFire) {
+        const assist = findAimAssistTarget(me, me.angle, Math.PI);
+        if (assist) {
+          ang = assist.ang;
+          lockedTarget = assist.target;
+        } else if (Math.hypot(mx, my) > 0.1) {
+          ang = Math.atan2(my, mx);
+        }
       } else if (!("ontouchstart" in window)) {
         ang = Math.atan2(mouseY + camY - me.y, mouseX + camX - me.x);
+      } else if (aimAssistEnabled) {
+        // Passive lock indicator for nearest visible target on mobile
+        const passive = findAimAssistTarget(me, me.angle, Math.PI);
+        if (passive) lockedTarget = passive.target;
       }
+
       const inp = { mx, my, ang, shoot, dash: wantDash, reload: wantReload, wep: wantWeapon };
       wantDash = false; wantReload = false; wantWeapon = -1;
       return inp;
@@ -2064,6 +2143,19 @@
         }
       }
 
+      // Aim Assist Target Lock Reticle
+      if (lockedTarget && aimAssistEnabled) {
+        const lr = (lockedTarget.r || PLAYER_R) + 10 + Math.sin(now * 0.015) * 3;
+        ctx.save();
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.arc(lockedTarget.x, lockedTarget.y, lr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Particles & Floating texts
       for (let i = particles.length - 1; i >= 0; i--) {
         const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.life -= pt.decay;
@@ -2230,6 +2322,18 @@
 
     bindJoystick("joy-left", "knob-left", (x, y) => { joyMove = { x, y }; });
     bindJoystick("joy-right", "knob-right", (x, y, mag, active) => { joyAim = { x, y, active, fire: active && mag > 0.35 }; });
+
+    aimAssistBtn.addEventListener("click", () => {
+      aimAssistEnabled = !aimAssistEnabled;
+      aimAssistBtn.textContent = aimAssistEnabled ? "🎯 Aim Hỗ Trợ: BẬT" : "🎯 Aim Hỗ Trợ: TẮT";
+      aimAssistBtn.blur();
+    });
+
+    document.getElementById("btn-fire").addEventListener("pointerdown", (e) => { e.preventDefault(); touchQuickFire = true; });
+    const stopQuickFire = () => { touchQuickFire = false; };
+    document.getElementById("btn-fire").addEventListener("pointerup", stopQuickFire);
+    document.getElementById("btn-fire").addEventListener("pointercancel", stopQuickFire);
+    document.getElementById("btn-fire").addEventListener("pointerleave", stopQuickFire);
 
     document.getElementById("btn-dash").addEventListener("pointerdown", (e) => { e.preventDefault(); wantDash = true; });
     document.getElementById("btn-reload").addEventListener("pointerdown", (e) => { e.preventDefault(); wantReload = true; });
