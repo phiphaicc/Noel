@@ -361,7 +361,11 @@
       <div class="mode-grid">
         <button class="mode-btn" onclick="startLocal('1v1')">
           <div class="m-title">⚔️ Đấu Đơn 1v1 Bot</div>
-          <div class="m-sub">Solo tay đôi cùng AI thông minh, né đạn &amp; nhặt buff.</div>
+          <div class="m-sub">Solo tay đôi cùng AI, độ khó tăng dần theo điểm.</div>
+        </button>
+        <button class="mode-btn" onclick="startLocal('2v2')">
+          <div class="m-title">👥 Đấu Đội 2v2 Bot</div>
+          <div class="m-sub">Cùng 1 đồng đội AI đấu cặp 2v2 kịch tính.</div>
         </button>
         <button class="mode-btn" onclick="startLocal('3v3')">
           <div class="m-title">🛡️ Đấu Đội 3v3 Bot</div>
@@ -369,11 +373,11 @@
         </button>
         <button class="mode-btn boss" onclick="startLocal('solo_boss')">
           <div class="m-title">👹 Solo Boss 3D</div>
-          <div class="m-sub">Một mình đối đầu 3 đợt Boss khổng lồ, rớt súng VIP.</div>
+          <div class="m-sub">Một mình vượt 3 Wave Boss tăng tiến, rớt súng VIP.</div>
         </button>
-        <button class="mode-btn boss" onclick="startLocal('team_boss')">
-          <div class="m-title">🔥 Team Bot Vượt Ải</div>
-          <div class="m-sub">Cùng 2 đồng đội AI hạ gục Boss Overlord &amp; đàn đệ.</div>
+        <button class="mode-btn boss" onclick="startLocal('team_boss')" style="grid-column: span 2;">
+          <div class="m-title">🔥 Team Bot Vượt Ải Boss</div>
+          <div class="m-sub">Cùng 2 đồng đội AI hạ gục 3 Wave Boss Overlord &amp; đàn đệ.</div>
         </button>
       </div>
     </div>
@@ -385,13 +389,17 @@
           <div class="m-title">🌐 Tạo Phòng 1v1 (2P)</div>
           <div class="m-sub">Đấu tay đôi trực tuyến qua mã phòng.</div>
         </button>
+        <button class="mode-btn" onclick="hostOnline('2v2')">
+          <div class="m-title">🌐 Tạo Phòng 2v2 (4P)</div>
+          <div class="m-sub">Đấu cặp 4 người chia 2 đội Xanh - Đỏ.</div>
+        </button>
         <button class="mode-btn" onclick="hostOnline('3v3')">
           <div class="m-title">🌐 Tạo Phòng 3v3 (6P)</div>
           <div class="m-sub">Tối đa 6 người chia 2 đội Xanh - Đỏ.</div>
         </button>
-        <button class="mode-btn boss" onclick="hostOnline('boss')" style="grid-column: span 2;">
-          <div class="m-title">👑 Tạo Phòng Co-op Boss (6P)</div>
-          <div class="m-sub">Cùng bạn bè lập tổ đội tiêu diệt Boss 3D &amp; loot Railgun / Minigun.</div>
+        <button class="mode-btn boss" onclick="hostOnline('boss')">
+          <div class="m-title">👑 Co-op Boss (6P)</div>
+          <div class="m-sub">Lập tổ đội tiêu diệt 3 Wave Boss &amp; loot súng VIP.</div>
         </button>
       </div>
       <div class="online-box">
@@ -1268,14 +1276,15 @@ function createUnitMesh(u) {
 
 // ==================== 7-STEP HP BAR & UNIT CREATION ====================
 function makeUnit(id, name, team, x, y, isBot = false, isBoss = false) {
-  const maxHp = isBoss ? (1400 + bossWave * 500) : 120;
+  const bossHpByWave = [0, 850, 1400, 2100];
+  const maxHp = isBoss ? (bossHpByWave[bossWave] || 2100) : (isBot && gameMode.includes("boss") && team === "red" ? 75 + bossWave * 20 : 120);
   return {
     id, name, team, x, y,
     vx: 0, vy: 0, angle: 0,
     hp: maxHp, maxHp,
     displayHp: maxHp, lostHp: maxHp, hpFlash: 0, hpScaleY: 1,
     shield: 0, maxShield: 80,
-    weapon: isBoss ? 2 : 1,
+    weapon: isBoss ? (bossWave === 1 ? 1 : 2) : 1,
     unlockedWeapons: isBoss ? [0,1,2,3,4,5,6] : [0,1,2,3,4,5,6],
     ammo: WEAPONS.map(w => w.mag),
     reloadingUntil: 0,
@@ -1641,7 +1650,12 @@ function fireWeapon(u) {
   SFX.weapon(u.weapon, u.x, u.y);
 
   const dmgMult = now < u.dmgBuffUntil ? 1.45 : 1.0;
-  const dmg = Math.round(w.dmg * dmgMult);
+  let botScale = 1.0;
+  if (u.isBot) {
+    const diff = getMatchDifficulty();
+    botScale = u.isBoss ? (0.55 + bossWave * 0.16) : (0.52 + diff * 0.45);
+  }
+  const dmg = Math.round(w.dmg * dmgMult * botScale);
 
   if (w.melee) {
     // 6-step Katana Slash
@@ -1800,8 +1814,20 @@ function updatePickups(dt, t) {
 }
 
 // ==================== BOT & BOSS AI ====================
+function getMatchDifficulty() {
+  if (gameMode.includes("boss")) {
+    return bossWave === 1 ? 0.35 : (bossWave === 2 ? 0.68 : 1.0);
+  }
+  const total = teamScore.blue + teamScore.red;
+  let diff = 0.28 + 0.72 * Math.min(1, total / 18);
+  if (teamScore.red - teamScore.blue >= 4) diff = Math.max(0.22, diff - 0.18);
+  return diff;
+}
+
 function updateBots(dt) {
   const now = performance.now();
+  const diff = getMatchDifficulty();
+
   for (const id in players) {
     const bot = players[id];
     if (!bot.isBot || !bot.alive) continue;
@@ -1819,19 +1845,34 @@ function updateBots(dt) {
     const dx = bestTarget.x - bot.x;
     const dy = bestTarget.y - bot.y;
     const targetAng = Math.atan2(dy, dx);
-    bot.angle = targetAng;
+
+    // Smooth turn + progressive aim inaccuracy
+    let angDiff = targetAng - bot.angle;
+    while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+    while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+    const turnRate = (bot.isBoss ? 4.5 : (4.0 + diff * 6.0)) * dt;
+    bot.angle += Math.max(-turnRate, Math.min(turnRate, angDiff));
 
     if (now > bot.botAi.nextDecision) {
-      bot.botAi.nextDecision = now + 700 + Math.random() * 800;
+      bot.botAi.nextDecision = now + 750 + Math.random() * 850;
       bot.botAi.strafeDir = Math.random() < 0.5 ? 1 : -1;
-      if (!bot.isBoss && Math.random() < 0.35) {
-        bot.weapon = [1, 2, 3, 4, 5][Math.floor(Math.random() * 5)];
+      if (bot.isBoss) {
+        if (bossWave === 1) bot.weapon = Math.random() < 0.55 ? 1 : 2;
+        else if (bossWave === 2) bot.weapon = Math.random() < 0.6 ? 2 : 3;
+        else bot.weapon = Math.random() < 0.5 ? 5 : 6;
+      } else if (Math.random() < 0.35) {
+        const pool = diff < 0.5 ? [1, 2, 5] : [1, 2, 3, 5];
+        bot.weapon = pool[Math.floor(Math.random() * pool.length)];
       }
-      if (!bot.isBoss && bestDist < 220 && Math.random() < 0.25) triggerDash(bot);
+      if (!bot.isBoss && bestDist < 220 && Math.random() < 0.12 + diff * 0.18) triggerDash(bot);
+      // Burst pause so bots don't laser-beam endlessly
+      if (Math.random() < 0.45 - diff * 0.25) {
+        bot.botAi.pauseFireUntil = now + (450 - diff * 250);
+      }
     }
 
-    const desiredRange = bot.isBoss ? 280 : (bot.weapon === 3 ? 210 : 420);
-    const speed = bot.isBoss ? 195 : 245;
+    const desiredRange = bot.isBoss ? 290 : (bot.weapon === 3 ? 210 : 420);
+    const speed = bot.isBoss ? (135 + bossWave * 28) : (185 + diff * 65);
     let mx = 0, my = 0;
     if (bestDist > desiredRange + 60) { mx += Math.cos(targetAng); my += Math.sin(targetAng); }
     else if (bestDist < desiredRange - 80) { mx -= Math.cos(targetAng); my -= Math.sin(targetAng); }
@@ -1843,9 +1884,19 @@ function updateBots(dt) {
     bot.vx = (mx / ml) * speed;
     bot.vy = (my / ml) * speed;
 
-    // Shoot if clear LOS
-    if (bestDist < 950 && !findFirstObstacleHit(bot.x, bot.y, bestTarget.x, bestTarget.y)) {
+    // Shoot if clear LOS & not in burst pause, with slight progressive spread
+    const fireIntervalBonus = (1 - diff) * 180;
+    if (
+      bestDist < 920 &&
+      now > (bot.botAi.pauseFireUntil || 0) &&
+      now - bot.lastFire >= WEAPONS[bot.weapon].cd + fireIntervalBonus &&
+      !findFirstObstacleHit(bot.x, bot.y, bestTarget.x, bestTarget.y)
+    ) {
+      const savedAng = bot.angle;
+      const spreadErr = (1 - diff) * 0.24 + 0.04;
+      bot.angle += (Math.random() - 0.5) * spreadErr;
       fireWeapon(bot);
+      bot.angle = savedAng;
     }
   }
 }
@@ -2121,10 +2172,16 @@ function sync3DScene() {
     bm.mesh.material.opacity = bm.data === myBush ? 0.35 : 0.88;
   }
 
-  // Smooth Camera Follow + Shake
+  // Smooth Camera Follow + Shake (Wider FOV & higher view on Mobile)
   if (me) {
-    const camDistZ = window.innerWidth < 768 ? 22 : 18.5;
-    const camH = window.innerWidth < 768 ? 31 : 25.5;
+    const isMobCam = forceMobileUI || window.innerHeight < 520 || window.innerWidth < 900;
+    const targetFov = isMobCam ? 55 : 48;
+    if (camera.fov !== targetFov) {
+      camera.fov = targetFov;
+      camera.updateProjectionMatrix();
+    }
+    const camDistZ = isMobCam ? 26.5 : 18.5;
+    const camH = isMobCam ? 37.5 : 25.5;
     const tx = me.x * SCALE;
     const tz = me.y * SCALE + camDistZ;
     camera.position.x += (tx - camera.position.x) * 0.14;
@@ -2327,6 +2384,10 @@ function startLocal(mode) {
 
   if (mode === "1v1") {
     players["bot_r1"] = makeUnit("bot_r1", "Bot Sát Thủ", "red", WORLD_W - 260, WORLD_H / 2, true, false);
+  } else if (mode === "2v2") {
+    players["bot_b2"] = makeUnit("bot_b2", "Đồng Đội AI", "blue", 280, 480, true, false);
+    players["bot_r1"] = makeUnit("bot_r1", "Địch Alpha", "red", WORLD_W - 280, 480, true, false);
+    players["bot_r2"] = makeUnit("bot_r2", "Địch Bravo", "red", WORLD_W - 280, WORLD_H - 480, true, false);
   } else if (mode === "3v3") {
     players["bot_b2"] = makeUnit("bot_b2", "Đồng Đội 1", "blue", 280, 420, true, false);
     players["bot_b3"] = makeUnit("bot_b3", "Đồng Đội 2", "blue", 280, WORLD_H - 420, true, false);
@@ -2568,7 +2629,7 @@ function hostOnline(mode) {
   });
 
   peer.on("connection", conn => {
-    const maxP = mode === "1v1" ? 2 : 6;
+    const maxP = mode === "1v1" ? 2 : (mode === "2v2" ? 4 : 6);
     conn.on("open", () => {
       if (lobbyRoster.length >= maxP) { conn.close(); return; }
       clientConns[conn.peer] = conn;
