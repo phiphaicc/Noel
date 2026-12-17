@@ -1604,14 +1604,26 @@ function spawnGhost3D(u) {
 }
 
 function spawnSlashArc3D(x, y, angle) {
-  const geo = new THREE.RingGeometry(1.4, 3.6, 20, 1, -1.1, 2.2);
-  const mat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, side: THREE.DoubleSide, transparent: true, opacity: 0.9 });
-  const m = new THREE.Mesh(geo, mat);
-  m.rotation.x = -Math.PI / 2;
-  m.rotation.z = -angle;
-  m.position.set(x * SCALE, 1.25, y * SCALE);
-  fxGroup.add(m);
-  slashArcs.push({ mesh: m, life: 0.18, maxLife: 0.18 });
+  const grp = new THREE.Group();
+  const outer = new THREE.Mesh(
+    new THREE.RingGeometry(1.5, 3.9, 24, 1, -1.25, 2.5),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+  );
+  outer.rotation.x = -Math.PI / 2;
+
+  const core = new THREE.Mesh(
+    new THREE.RingGeometry(2.3, 3.5, 24, 1, -1.05, 2.1),
+    new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide, transparent: true, opacity: 0.98 })
+  );
+  core.rotation.x = -Math.PI / 2;
+  core.position.y = 0.04;
+
+  grp.add(outer, core);
+  grp.position.set(x * SCALE, 1.35, y * SCALE);
+  grp.rotation.y = -angle;
+  grp.rotation.z = (Math.random() - 0.5) * 0.28;
+  fxGroup.add(grp);
+  slashArcs.push({ mesh: grp, outer, core, life: 0.22, maxLife: 0.22 });
 }
 
 function spawnLaser3D(x1, y1, x2, y2, colorHex) {
@@ -1926,6 +1938,73 @@ function startReload(u) {
 }
 
 // ==================== PICKUPS ====================
+function buildPickupMesh(type) {
+  const root = new THREE.Group();
+  const colorMap = { medkit: 0x22c55e, shield: 0x38bdf8, speed: 0xfacc15, dmg: 0xef4444, wep_7: 0xc084fc, wep_8: 0xfbbf24 };
+  const col = colorMap[type] || 0xffffff;
+  const glowMat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.65, roughness: 0.3 });
+
+  // Ground halo ring
+  const halo = new THREE.Mesh(
+    new THREE.RingGeometry(0.85, 1.12, 24),
+    new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.6 })
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.y = -1.05;
+  root.add(halo);
+
+  const item = new THREE.Group();
+  if (type === "medkit") {
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+    const caseBox = new THREE.Mesh(boxGeo, whiteMat);
+    caseBox.scale.set(1.25, 0.85, 0.95); caseBox.castShadow = true;
+    const crossH = new THREE.Mesh(boxGeo, glowMat);
+    crossH.scale.set(0.7, 0.18, 0.24); crossH.position.y = 0.46;
+    const crossV = new THREE.Mesh(boxGeo, glowMat);
+    crossV.scale.set(0.24, 0.18, 0.7); crossV.position.y = 0.46;
+    item.add(caseBox, crossH, crossV);
+  } else if (type === "shield") {
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), glowMat);
+    core.castShadow = true;
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.82, 0.08, 8, 20),
+      new THREE.MeshBasicMaterial({ color: 0xe0f2fe })
+    );
+    ring.rotation.x = Math.PI / 3;
+    item.add(core, ring);
+  } else if (type === "speed") {
+    const bolt1 = new THREE.Mesh(coneGeo, glowMat);
+    bolt1.scale.set(0.75, 1.15, 0.35); bolt1.position.y = 0.22;
+    const bolt2 = new THREE.Mesh(coneGeo, glowMat);
+    bolt2.scale.set(0.75, 1.15, 0.35); bolt2.rotation.x = Math.PI; bolt2.position.y = -0.22;
+    item.add(bolt1, bolt2);
+  } else if (type === "dmg") {
+    const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.58, 0), glowMat);
+    orb.castShadow = true;
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.78, 0.07, 8, 18),
+      new THREE.MeshBasicMaterial({ color: 0xfca5a5 })
+    );
+    ring.rotation.y = Math.PI / 4;
+    item.add(orb, ring);
+  } else {
+    // VIP Weapon Drop (Railgun / Minigun)
+    const wepIdx = type === "wep_7" ? 7 : 8;
+    const miniWep = buildWeaponMesh(wepIdx);
+    miniWep.scale.set(0.95, 0.95, 0.95);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(0.95, 0.07, 8, 24),
+      new THREE.MeshBasicMaterial({ color: col })
+    );
+    ring.rotation.x = Math.PI / 2;
+    item.add(miniWep, ring);
+  }
+
+  root.add(item);
+  root.userData.item = item;
+  return root;
+}
+
 function spawnPickup(x, y, forcedType = null) {
   const types = ["medkit", "shield", "speed", "dmg", "wep_7", "wep_8"];
   const type = forcedType || types[Math.floor(Math.random() * 4)];
@@ -1933,15 +2012,8 @@ function spawnPickup(x, y, forcedType = null) {
   const p = { id, x, y, type, born: performance.now() };
   pickups.push(p);
 
-  const colorMap = { medkit: 0x22c55e, shield: 0x38bdf8, speed: 0xfacc15, dmg: 0xef4444, wep_7: 0xc084fc, wep_8: 0xfbbf24 };
-  const mesh = new THREE.Mesh(boxGeo, new THREE.MeshStandardMaterial({
-    color: colorMap[type] || 0xffffff,
-    emissive: colorMap[type] || 0xffffff,
-    emissiveIntensity: 0.45
-  }));
-  mesh.scale.set(1.1, 1.1, 1.1);
-  mesh.position.set(x * SCALE, 1.2, y * SCALE);
-  mesh.castShadow = true;
+  const mesh = buildPickupMesh(type);
+  mesh.position.set(x * SCALE, 1.15, y * SCALE);
   envGroup.add(mesh);
   pickupMeshes.set(id, mesh);
 }
@@ -1951,8 +2023,9 @@ function updatePickups(dt, t) {
     const pk = pickups[i];
     const m = pickupMeshes.get(pk.id);
     if (m) {
-      m.rotation.y += dt * 2.5;
-      m.position.y = 1.1 + Math.sin(t * 0.004 + i) * 0.35;
+      const item = m.userData.item || m;
+      item.rotation.y += dt * 2.6;
+      item.position.y = Math.sin(t * 0.0045 + i) * 0.28;
     }
     for (const id in players) {
       const u = players[id];
@@ -2243,9 +2316,13 @@ function updateFX(dt) {
   for (let i = slashArcs.length - 1; i >= 0; i--) {
     const a = slashArcs[i];
     a.life -= dt;
-    const sc = 1 + (1 - a.life / a.maxLife) * 0.45;
+    const prog = 1 - a.life / a.maxLife;
+    const sc = 0.9 + prog * 0.55;
     a.mesh.scale.set(sc, sc, sc);
-    a.mesh.material.opacity = Math.max(0, a.life / a.maxLife);
+    const op = Math.max(0, 1 - prog);
+    if (a.outer) a.outer.material.opacity = op * 0.92;
+    if (a.core) a.core.material.opacity = op;
+    if (a.mesh.material) a.mesh.material.opacity = op;
     if (a.life <= 0) { fxGroup.remove(a.mesh); slashArcs.splice(i, 1); }
   }
   for (let i = lasers.length - 1; i >= 0; i--) {
@@ -2302,8 +2379,19 @@ function sync3DScene() {
       um.activeWep = u.weapon;
     }
     um.wepHolder.position.z = 0.42 - u.recoil;
-    um.wepHolder.rotation.y = u.slashAnim > 0 ? Math.sin((u.slashAnim / 0.18) * Math.PI) * 1.7 : 0;
-    if (um.armR) um.armR.rotation.y = um.wepHolder.rotation.y * 0.5;
+    if (u.slashAnim > 0) {
+      const p = 1 - u.slashAnim / 0.18;
+      const slashAng = -1.2 + p * 2.5;
+      um.wepHolder.rotation.y = slashAng;
+      um.wepHolder.rotation.z = -0.35;
+      if (um.armR) um.armR.rotation.y = slashAng * 0.65;
+      um.bodyGrp.rotation.y = slashAng * 0.28;
+    } else {
+      um.wepHolder.rotation.y = 0;
+      um.wepHolder.rotation.z = 0;
+      if (um.armR) um.armR.rotation.y = 0;
+      um.bodyGrp.rotation.y = 0;
+    }
 
     // Dash squash / lean
     const isDashing = performance.now() < u.dashUntil;
@@ -2316,15 +2404,30 @@ function sync3DScene() {
     um.armorMat.emissiveIntensity = u.hitFlash > 0 ? 0.85 : 0;
   }
 
-  // Sync Bullets
+  // Sync 3D Bullets & Rockets
   for (const b of bullets) {
     let bm = bulletMeshes.get(b.id);
     if (!bm) {
-      bm = new THREE.Mesh(
-        boxGeo,
-        new THREE.MeshBasicMaterial({ color: b.color })
-      );
-      bm.scale.set(b.rocket ? 0.42 : 0.22, b.rocket ? 0.42 : 0.22, b.sniper ? 1.5 : 0.75);
+      bm = new THREE.Group();
+      if (b.rocket) {
+        const body = new THREE.Mesh(cylGeo, new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6 }));
+        body.rotation.x = Math.PI / 2; body.scale.set(0.28, 0.9, 0.28);
+        const nose = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        nose.rotation.x = Math.PI / 2; nose.scale.set(0.3, 0.42, 0.3); nose.position.z = 0.65;
+        const flame = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+        flame.rotation.x = -Math.PI / 2; flame.scale.set(0.24, 0.5, 0.24); flame.position.z = -0.68;
+        bm.add(body, nose, flame);
+      } else {
+        const tip = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        tip.rotation.x = Math.PI / 2;
+        tip.scale.set(b.sniper ? 0.22 : 0.18, b.sniper ? 0.55 : 0.32, b.sniper ? 0.22 : 0.18);
+        tip.position.z = b.sniper ? 0.55 : 0.25;
+        const tail = new THREE.Mesh(cylGeo, new THREE.MeshBasicMaterial({ color: b.color, transparent: true, opacity: 0.85 }));
+        tail.rotation.x = Math.PI / 2;
+        tail.scale.set(b.sniper ? 0.16 : 0.13, b.sniper ? 1.35 : 0.68, b.sniper ? 0.16 : 0.13);
+        tail.position.z = b.sniper ? -0.35 : -0.2;
+        bm.add(tip, tail);
+      }
       fxGroup.add(bm);
       bulletMeshes.set(b.id, bm);
     }
