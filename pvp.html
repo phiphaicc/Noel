@@ -200,6 +200,11 @@
   .kf-item {
     background: rgba(2, 6, 23, 0.78); border-left: 3px solid #ef4444;
     padding: 4px 9px; border-radius: 5px; font-size: 11.5px; font-weight: 600;
+    transition: opacity 0.65s ease, transform 0.65s ease;
+    opacity: 1; transform: translateY(0);
+  }
+  .kf-item.fading {
+    opacity: 0; transform: translateY(-6px);
   }
 
   /* WEAPON BAR */
@@ -1459,14 +1464,36 @@ function addFloatText(x, y, text, color = "#fff", big = false) {
 }
 
 function addKillfeed(text) {
-  killfeed.unshift({ text, until: performance.now() + 5000 });
-  if (killfeed.length > 5) killfeed.pop();
+  const id = Math.random().toString(36).slice(2);
+  const now = performance.now();
+  killfeed.unshift({ id, text, fadeAt: now + 2200, until: now + 2850 });
+  const maxItems = forceMobileUI ? 2 : 4;
+  while (killfeed.length > maxItems) killfeed.pop();
   renderKillfeed();
 }
 
 function renderKillfeed() {
   const el = document.getElementById("killfeed");
-  el.innerHTML = killfeed.map(k => `<div class="kf-item">${k.text}</div>`).join("");
+  const now = performance.now();
+  el.innerHTML = killfeed.map(k =>
+    `<div class="kf-item ${now >= k.fadeAt ? "fading" : ""}">${k.text}</div>`
+  ).join("");
+}
+
+function pruneKillfeed(now) {
+  if (killfeed.length === 0) return;
+  let dirty = false;
+  for (let i = killfeed.length - 1; i >= 0; i--) {
+    const k = killfeed[i];
+    if (now >= k.until) {
+      killfeed.splice(i, 1);
+      dirty = true;
+    } else if (!k.fadingApplied && now >= k.fadeAt) {
+      k.fadingApplied = true;
+      dirty = true;
+    }
+  }
+  if (dirty) renderKillfeed();
 }
 
 function explodeAt(x, y, radius, dmg, attackerId) {
@@ -2230,6 +2257,7 @@ function renderHudOverlay() {
   document.getElementById("hudScore").textContent = gameMode.includes("boss")
     ? `WAVE ${bossWave} / 3`
     : `${teamScore.blue} - ${teamScore.red}`;
+  pruneKillfeed(performance.now());
 }
 
 function mainLoop(now) {
