@@ -269,25 +269,68 @@
     opacity: 0; transform: translateY(-6px);
   }
 
-  /* WEAPON BAR */
+  /* WEAPON BAR (PUBG / Free Fire 3-Slot Compact Style) */
   #weaponBar {
     position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-    display: flex; gap: 5px; pointer-events: auto;
-    background: rgba(15, 23, 42, 0.8); padding: 6px; border-radius: 12px;
-    border: 2px solid rgba(56, 189, 248, 0.35);
-    max-width: 96vw; overflow-x: auto;
+    display: flex; gap: 6px; pointer-events: auto;
+    background: rgba(9, 14, 26, 0.84); padding: 5px 7px; border-radius: 12px;
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    backdrop-filter: blur(5px);
   }
   .wep-slot {
-    min-width: 58px; padding: 5px 7px; border-radius: 8px;
-    background: #0f172a; border: 1.5px solid #334155;
-    text-align: center; cursor: pointer; transition: 0.1s;
-    flex-shrink: 0;
+    min-width: 82px; padding: 5px 9px; border-radius: 8px;
+    background: rgba(15, 23, 42, 0.9); border: 1.5px solid #334155;
+    text-align: left; cursor: pointer; transition: 0.12s;
+    display: flex; flex-direction: column; gap: 1px;
   }
-  .wep-slot.active { border-color: #38bdf8; background: #0c4a6e; box-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
-  .wep-slot.locked { opacity: 0.38; }
-  .wep-key { font-size: 10px; color: #94a3b8; font-weight: 700; }
-  .wep-name { font-size: 11px; font-weight: 700; color: #f8fafc; white-space: nowrap; }
-  .wep-ammo { font-size: 10px; color: #fbbf24; }
+  .wep-slot.active {
+    border-color: #facc15; background: linear-gradient(135deg, rgba(14,116,144,0.85), rgba(15,23,42,0.95));
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+  }
+  .wep-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .wep-key { font-size: 9.5px; color: #94a3b8; font-weight: 700; }
+  .wep-name { font-size: 11.5px; font-weight: 700; color: #f8fafc; white-space: nowrap; }
+  .wep-ammo { font-size: 10px; color: #facc15; font-weight: 700; }
+
+  #swapPromptBtn {
+    position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
+    z-index: 26; display: none; pointer-events: auto;
+    background: linear-gradient(135deg, #d97706, #b45309);
+    color: #fff; border: 2px solid #fde047; border-radius: 999px;
+    padding: 7px 15px; font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: inherit; box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
+  }
+  body.is-mobile #swapPromptBtn { bottom: 68px; font-size: 11px; padding: 6px 12px; }
+  body.is-mobile #weaponBar { bottom: 6px; padding: 4px 5px; gap: 4px; max-width: calc(100vw - 290px); }
+  body.is-mobile .wep-slot { min-width: 64px; padding: 3px 6px; }
+  body.is-mobile .wep-name { font-size: 10px; }
+
+  .balo-slot {
+    background: #020617; border: 1.5px solid #334155; border-radius: 9px;
+    padding: 8px 10px; margin-bottom: 8px;
+  }
+  .balo-title { font-size: 11px; font-weight: 700; color: #38bdf8; margin-bottom: 6px; }
+  .balo-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .balo-chip {
+    background: #0f172a; border: 1.5px solid #334155; color: #cbd5e1;
+    border-radius: 7px; padding: 5px 9px; font-size: 11px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .balo-chip.active { border-color: #22c55e; background: #052e16; color: #4ade80; }
+
+  #authModal {
+    position: fixed; inset: 0; z-index: 70;
+    background: rgba(2, 6, 23, 0.88); display: none;
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .auth-card {
+    width: 100%; max-width: 340px; background: #0f172a;
+    border: 2px solid #38bdf8; border-radius: 12px; padding: 18px;
+  }
+  .auth-card input {
+    width: 100%; background: #020617; color: #f8fafc; border: 1.5px solid #334155;
+    border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-family: inherit;
+  }
 
   /* MOBILE CONTROLS */
   #mobileControls {
@@ -410,10 +453,14 @@
 
     <div class="profile-bar">
       <div style="display:flex;gap:6px;align-items:center;">
+        <span id="uiAccountTag" class="rank-pill" style="background:rgba(168,85,247,0.2);border-color:#a855f7;color:#e879f9;cursor:pointer;" onclick="openAuthModal()">👤 Khách</span>
         <span id="uiRank" class="rank-pill">🎖️ Tân Binh</span>
         <span id="uiExp" style="color:#94a3b8;font-size:11px;">0 EXP</span>
       </div>
-      <span id="uiGold" class="gold-pill">🪙 0 Xu</span>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="uiGold" class="gold-pill">🪙 0 Xu</span>
+        <button class="action-btn" style="padding:3px 8px;font-size:11px;" onclick="openAuthModal()">🔑 Tài khoản</button>
+      </div>
     </div>
 
     <div class="input-row">
@@ -430,9 +477,10 @@
       <button class="skill-pick" data-skill="barrage" onclick="selectSkill('barrage')">☄️ <b>Mưa Tên Lửa</b><br>3 Rocket tỏa</button>
     </div>
 
-    <div class="tabs">
+    <div class="tabs" style="grid-template-columns: repeat(5, 1fr);">
       <button class="tab-btn active" onclick="switchTab('solo')">🤖 CHƠI</button>
       <button class="tab-btn" onclick="switchTab('online')">🌐 ONLINE</button>
+      <button class="tab-btn" onclick="switchTab('balo')">🎒 BALO</button>
       <button class="tab-btn" onclick="switchTab('shop')">🛒 SKIN</button>
       <button class="tab-btn" onclick="switchTab('guide')">📖 MẸO</button>
     </div>
@@ -496,6 +544,11 @@
       </div>
     </div>
 
+    <!-- TAB BALO -->
+    <div id="tab-balo" class="tab-pane">
+      <div id="baloContainer"></div>
+    </div>
+
     <!-- TAB SHOP -->
     <div id="tab-shop" class="tab-pane">
       <div class="skin-grid" id="skinGrid"></div>
@@ -550,7 +603,24 @@
 
   <div id="killfeed"></div>
   <button id="pcSkillBtn" onclick="if(players[myId])triggerSkill(players[myId])">⚡ [E] SKILL: Sẵn sàng</button>
+  <button id="swapPromptBtn" onclick="confirmWeaponSwap()">🔄 Đổi súng</button>
   <div id="weaponBar"></div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal">
+  <div class="auth-card">
+    <h3 style="color:#38bdf8;margin-bottom:8px;">🔑 Tài khoản Lưu Tiến Trình</h3>
+    <p style="font-size:11.5px;color:#94a3b8;margin-bottom:10px;">Lưu Xu, Cấp bậc, Skin &amp; Balo riêng theo tên tài khoản.</p>
+    <input id="authUser" type="text" maxlength="16" placeholder="Tên đăng nhập (vd: ducduy)">
+    <input id="authPass" type="password" maxlength="20" placeholder="Mật khẩu">
+    <div id="authMsg" style="font-size:11.5px;color:#fbbf24;min-height:16px;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="action-btn green" onclick="doAuth('login')">Đăng nhập</button>
+      <button class="action-btn" onclick="doAuth('register')">Đăng ký mới</button>
+      <button class="action-btn amber" onclick="closeAuthModal()">Đóng</button>
+    </div>
+  </div>
 </div>
 
 <div id="comboBanner"><div id="comboTitle">DOUBLE KILL!</div><div id="comboSub">+50 Xu</div></div>
@@ -843,16 +913,82 @@ const RANKS = [
   { min: 1500, name: "👑 Huyền Thoại" }
 ];
 
+let currentAccount = localStorage.getItem("tactical_arena_current_user_v1") || "";
+function defaultProfile() {
+  return {
+    gold: 100, exp: 0, skin: "cyber_blue", unlockedSkins: ["cyber_blue"], skill: "ghost",
+    loadout: { melee: 0, pistol: 1, primary: 2 }
+  };
+}
+function loadAccountsDB() {
+  try { return JSON.parse(localStorage.getItem("tactical_arena_accounts_v1") || "{}"); } catch { return {}; }
+}
+function saveAccountsDB(db) {
+  try { localStorage.setItem("tactical_arena_accounts_v1", JSON.stringify(db)); } catch {}
+}
+
 let PROFILE = (() => {
+  if (currentAccount) {
+    const db = loadAccountsDB();
+    if (db[currentAccount]?.profile) {
+      return Object.assign(defaultProfile(), db[currentAccount].profile);
+    }
+  }
   try {
     const saved = JSON.parse(localStorage.getItem("tactical_arena_profile_v1") || "null");
-    if (saved && typeof saved.gold === "number") return saved;
+    if (saved && typeof saved.gold === "number") return Object.assign(defaultProfile(), saved);
   } catch {}
-  return { gold: 100, exp: 0, skin: "cyber_blue", unlockedSkins: ["cyber_blue"], skill: "ghost" };
+  return defaultProfile();
 })();
 
 function saveProfile() {
-  try { localStorage.setItem("tactical_arena_profile_v1", JSON.stringify(PROFILE)); } catch {}
+  try {
+    if (currentAccount) {
+      const db = loadAccountsDB();
+      if (db[currentAccount]) {
+        db[currentAccount].profile = PROFILE;
+        saveAccountsDB(db);
+      }
+    } else {
+      localStorage.setItem("tactical_arena_profile_v1", JSON.stringify(PROFILE));
+    }
+  } catch {}
+}
+
+function openAuthModal() {
+  document.getElementById("authMsg").textContent = currentAccount ? `Đang đăng nhập: ${currentAccount}` : "";
+  document.getElementById("authModal").style.display = "flex";
+}
+function closeAuthModal() {
+  document.getElementById("authModal").style.display = "none";
+}
+function doAuth(mode) {
+  const user = document.getElementById("authUser").value.trim().toLowerCase();
+  const pass = document.getElementById("authPass").value.trim();
+  const msg = document.getElementById("authMsg");
+  if (user.length < 3 || pass.length < 3) {
+    msg.textContent = "⚠️ Tên và mật khẩu tối thiểu 3 ký tự!";
+    SFX.uiError();
+    return;
+  }
+  const db = loadAccountsDB();
+  if (mode === "register") {
+    if (db[user]) { msg.textContent = "⚠️ Tài khoản đã tồn tại!"; SFX.uiError(); return; }
+    db[user] = { pass, profile: Object.assign(defaultProfile(), PROFILE) };
+    saveAccountsDB(db);
+  } else {
+    if (!db[user] || db[user].pass !== pass) { msg.textContent = "❌ Sai tên hoặc mật khẩu!"; SFX.uiError(); return; }
+  }
+  currentAccount = user;
+  localStorage.setItem("tactical_arena_current_user_v1", user);
+  PROFILE = Object.assign(defaultProfile(), db[user].profile);
+  const nameInput = document.getElementById("playerName");
+  if (nameInput) nameInput.value = user;
+  SFX.pickup(true);
+  renderProfileUI();
+  renderBalo();
+  renderShop();
+  closeAuthModal();
 }
 
 function getRankName(exp) {
@@ -869,15 +1005,47 @@ function addReward(gold, exp) {
 }
 
 function renderProfileUI() {
+  const accEl = document.getElementById("uiAccountTag");
   const gEl = document.getElementById("uiGold");
   const rEl = document.getElementById("uiRank");
   const eEl = document.getElementById("uiExp");
+  if (accEl) accEl.textContent = currentAccount ? `👤 ${currentAccount}` : "👤 Khách";
   if (gEl) gEl.textContent = `🪙 ${PROFILE.gold} Xu`;
   if (rEl) rEl.textContent = getRankName(PROFILE.exp);
   if (eEl) eEl.textContent = `${PROFILE.exp} EXP`;
   document.querySelectorAll("#skillPicker .skill-pick").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.skill === PROFILE.skill);
   });
+}
+
+function renderBalo() {
+  const el = document.getElementById("baloContainer");
+  if (!el) return;
+  const lo = PROFILE.loadout || { melee: 0, pistol: 1, primary: 2 };
+  const groups = [
+    { key: "melee", title: "⚔️ Slot 1: Trang bị Cận chiến (Kiếm / Dao)", ids: [0] },
+    { key: "pistol", title: "🔫 Slot 2: Súng Lục", ids: [1] },
+    { key: "primary", title: "🎯 Slot 3: Súng Trường / Súng Chính (Chọn 1)", ids: [2, 3, 4, 5, 6] }
+  ];
+  el.innerHTML = groups.map(g => `
+    <div class="balo-slot">
+      <div class="balo-title">${g.title}</div>
+      <div class="balo-opts">
+        ${g.ids.map(id => {
+          const w = WEAPONS[id];
+          const active = lo[g.key] === id;
+          return `<button class="balo-chip ${active ? "active" : ""}" onclick="equipBaloSlot('${g.key}', ${id})">${w.name}</button>`;
+        }).join("")}
+      </div>
+    </div>
+  `).join("") + `<div style="font-size:11px;color:#94a3b8;">💡 Vào trận chỉ mang theo 3 món này. Muốn nhặt súng VIP (Railgun/Minigun) phải bỏ súng đang cầm!</div>`;
+}
+
+function equipBaloSlot(slotKey, wepId) {
+  if (!PROFILE.loadout) PROFILE.loadout = { melee: 0, pistol: 1, primary: 2 };
+  PROFILE.loadout[slotKey] = wepId;
+  saveProfile();
+  renderBalo();
 }
 
 function selectSkill(id) {
@@ -983,6 +1151,7 @@ let firstBloodDone = false;
 let bossTelegraphs = [];
 let airdrops = [];
 let comboTimer = null;
+let nearbyWeaponPickup = null;
 
 // Inputs
 const keys = {};
@@ -1670,14 +1839,17 @@ function createUnitMesh(u) {
 function makeUnit(id, name, team, x, y, isBot = false, isBoss = false) {
   const bossHpByWave = [0, 850, 1400, 2100];
   const maxHp = isBoss ? (bossHpByWave[bossWave] || 2100) : (isBot && gameMode.includes("boss") && team === "red" ? 75 + bossWave * 20 : 120);
+  const lo = PROFILE.loadout || { melee: 0, pistol: 1, primary: 2 };
+  const isMe = !isBot && !isBoss;
+  const startSlots = isMe ? [lo.melee, lo.pistol, lo.primary] : [0, 1, 2];
   return {
     id, name, team, x, y,
     vx: 0, vy: 0, angle: 0,
     hp: maxHp, maxHp,
     displayHp: maxHp, lostHp: maxHp, hpFlash: 0, hpScaleY: 1,
     shield: 0, maxShield: 80,
-    weapon: isBoss ? (bossWave === 1 ? 1 : 2) : 1,
-    unlockedWeapons: isBoss ? [0,1,2,3,4,5,6] : [0,1,2,3,4,5,6],
+    weapon: isBoss ? (bossWave === 1 ? 1 : 2) : startSlots[2],
+    unlockedWeapons: isBoss ? [0,1,2,3,4,5,6] : startSlots,
     ammo: WEAPONS.map(w => w.mag),
     reloadingUntil: 0,
     lastFire: 0,
@@ -2292,14 +2464,14 @@ function buildPickupMesh(type) {
     );
     ring.rotation.y = Math.PI / 4;
     item.add(orb, ring);
-  } else {
-    // VIP Weapon Drop (Railgun / Minigun)
-    const wepIdx = type === "wep_7" ? 7 : 8;
+  } else if (type.startsWith("wep_")) {
+    // Any Dropped Weapon (Railgun / Minigun / Swapped gun)
+    const wepIdx = parseInt(type.split("_")[1], 10) || 7;
     const miniWep = buildWeaponMesh(wepIdx);
     miniWep.scale.set(0.95, 0.95, 0.95);
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(0.95, 0.07, 8, 24),
-      new THREE.MeshBasicMaterial({ color: col })
+      new THREE.MeshBasicMaterial({ color: WEAPONS[wepIdx]?.color || col })
     );
     ring.rotation.x = Math.PI / 2;
     item.add(miniWep, ring);
@@ -2323,7 +2495,42 @@ function spawnPickup(x, y, forcedType = null) {
   pickupMeshes.set(id, mesh);
 }
 
+function confirmWeaponSwap() {
+  const me = players[myId];
+  if (!me || !me.alive || !nearbyWeaponPickup) return;
+  const idx = pickups.findIndex(p => p.id === nearbyWeaponPickup.id);
+  if (idx === -1) { nearbyWeaponPickup = null; return; }
+  const pk = pickups[idx];
+  const newWepId = parseInt(pk.type.split("_")[1], 10);
+  if (isNaN(newWepId)) return;
+
+  // Replace currently held slot (if holding melee slot 0, replace primary slot 2 instead)
+  let slotIdx = me.unlockedWeapons.indexOf(me.weapon);
+  if (slotIdx <= 0) slotIdx = 2;
+  const oldWepId = me.unlockedWeapons[slotIdx];
+
+  // Remove picked up item from ground
+  const m = pickupMeshes.get(pk.id);
+  if (m) { envGroup.remove(m); pickupMeshes.delete(pk.id); }
+  pickups.splice(idx, 1);
+  nearbyWeaponPickup = null;
+
+  // Drop old weapon onto the ground
+  if (oldWepId !== undefined && oldWepId !== newWepId) {
+    spawnPickup(me.x + (Math.random() - 0.5) * 28, me.y + (Math.random() - 0.5) * 28, "wep_" + oldWepId);
+  }
+
+  // Equip new weapon into that slot
+  me.unlockedWeapons[slotIdx] = newWepId;
+  me.weapon = newWepId;
+  me.ammo[newWepId] = WEAPONS[newWepId].mag;
+  SFX.pickup(true);
+  addFloatText(me.x, me.y, `🔄 ${WEAPONS[newWepId].name}!`, "#facc15", true);
+  buildWeaponBar();
+}
+
 function updatePickups(dt, t) {
+  nearbyWeaponPickup = null;
   for (let i = pickups.length - 1; i >= 0; i--) {
     const pk = pickups[i];
     const m = pickupMeshes.get(pk.id);
@@ -2335,19 +2542,36 @@ function updatePickups(dt, t) {
     for (const id in players) {
       const u = players[id];
       if (!u.alive || u.isBoss) continue;
-      if (Math.hypot(u.x - pk.x, u.y - pk.y) < 38) {
+      if (Math.hypot(u.x - pk.x, u.y - pk.y) < 42) {
+        if (pk.type.startsWith("wep_")) {
+          if (u.id === myId) nearbyWeaponPickup = pk;
+          continue; // Require manual swap to drop current weapon
+        }
         if (pk.type === "medkit") { u.hp = Math.min(u.maxHp, u.hp + 55); addFloatText(u.x, u.y, "+55 HP", "#4ade80"); }
         else if (pk.type === "shield") { u.shield = Math.min(u.maxShield, u.shield + 50); addFloatText(u.x, u.y, "+GIÁP", "#38bdf8"); }
         else if (pk.type === "speed") { u.speedBuffUntil = performance.now() + 7000; addFloatText(u.x, u.y, "⚡ TỐC ĐỘ", "#facc15"); }
         else if (pk.type === "dmg") { u.dmgBuffUntil = performance.now() + 7000; addFloatText(u.x, u.y, "🔥 +45% DMG", "#f87171"); }
-        else if (pk.type === "wep_7") { if (!u.unlockedWeapons.includes(7)) u.unlockedWeapons.push(7); u.weapon = 7; u.ammo[7] = WEAPONS[7].mag; addFloatText(u.x, u.y, "⚡ RAILGUN!", "#c084fc", true); }
-        else if (pk.type === "wep_8") { if (!u.unlockedWeapons.includes(8)) u.unlockedWeapons.push(8); u.weapon = 8; u.ammo[8] = WEAPONS[8].mag; addFloatText(u.x, u.y, "🔥 MINIGUN!", "#fbbf24", true); }
         if (m) { envGroup.remove(m); pickupMeshes.delete(pk.id); }
         pickups.splice(i, 1);
-        if (u.id === myId) SFX.pickup(pk.type === "wep_7" || pk.type === "wep_8");
+        if (u.id === myId) SFX.pickup(false);
         buildWeaponBar();
         break;
       }
+    }
+  }
+  const swapBtn = document.getElementById("swapPromptBtn");
+  if (swapBtn && players[myId]) {
+    if (nearbyWeaponPickup) {
+      const me = players[myId];
+      const newId = parseInt(nearbyWeaponPickup.type.split("_")[1], 10);
+      let slotIdx = me.unlockedWeapons.indexOf(me.weapon);
+      if (slotIdx <= 0) slotIdx = 2;
+      const oldW = WEAPONS[me.unlockedWeapons[slotIdx]];
+      const newW = WEAPONS[newId];
+      swapBtn.textContent = `🔄 [F] Đổi ${newW.name} (Bỏ ${oldW.name})`;
+      swapBtn.style.display = "block";
+    } else {
+      swapBtn.style.display = "none";
     }
   }
 }
@@ -3138,18 +3362,18 @@ function applyGraphicsSetting() {
   }
 }
 
-// ==================== WEAPON BAR & INPUTS ====================
+// ==================== WEAPON BAR (PUBG/FF 3-SLOT) & INPUTS ====================
 function buildWeaponBar() {
   const me = players[myId];
   const bar = document.getElementById("weaponBar");
   if (!me) return;
-  bar.innerHTML = WEAPONS.map(w => {
-    const unlocked = me.unlockedWeapons.includes(w.id);
-    const active = me.weapon === w.id;
-    return `<div class="wep-slot ${active ? "active" : ""} ${unlocked ? "" : "locked"}" onclick="selectWeapon(${w.id})">
-      <div class="wep-key">[${w.key}]</div>
+  const labels = ["Cận chiến", "Lục", "Súng chính"];
+  bar.innerHTML = me.unlockedWeapons.map((wepId, slotIdx) => {
+    const w = WEAPONS[wepId];
+    const active = me.weapon === wepId;
+    return `<div class="wep-slot ${active ? "active" : ""}" onclick="selectWeapon(${wepId})">
+      <div class="wep-top"><span class="wep-key">[${slotIdx + 1}] ${labels[slotIdx] || ""}</span><span class="wep-ammo">${w.melee ? "∞" : me.ammo[wepId]}</span></div>
       <div class="wep-name">${w.name}</div>
-      <div class="wep-ammo">${w.melee ? "∞" : me.ammo[w.id]}</div>
     </div>`;
   }).join("");
 }
@@ -3165,8 +3389,12 @@ function selectWeapon(idx) {
 window.addEventListener("keydown", e => {
   keys[e.code] = true;
   if (!gameRunning) return;
-  if (e.code >= "Digit1" && e.code <= "Digit9") {
-    selectWeapon(parseInt(e.code.replace("Digit", ""), 10) - 1);
+  if (e.code === "Digit1" || e.code === "Digit2" || e.code === "Digit3") {
+    const me = players[myId];
+    const sIdx = parseInt(e.code.replace("Digit", ""), 10) - 1;
+    if (me && me.unlockedWeapons[sIdx] !== undefined) selectWeapon(me.unlockedWeapons[sIdx]);
+  } else if (e.code === "KeyF") {
+    confirmWeaponSwap();
   } else if (e.code === "Space") {
     e.preventDefault();
     if (players[myId]) triggerDash(players[myId]);
@@ -3264,14 +3492,16 @@ function toggleMobileUI() {
 // ==================== ONLINE PEERJS (6P) ====================
 function switchTab(name) {
   document.querySelectorAll(".tab-btn").forEach((b, i) => {
-    b.classList.toggle("active", ["solo", "online", "shop", "guide"][i] === name);
+    b.classList.toggle("active", ["solo", "online", "balo", "shop", "guide"][i] === name);
   });
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
   document.getElementById("tab-" + name).classList.add("active");
   if (name === "shop") renderShop();
+  if (name === "balo") renderBalo();
 }
 
 renderProfileUI();
+renderBalo();
 renderShop();
 
 function renderLobbyRoster() {
