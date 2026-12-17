@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tactical Arena: PvP &amp; Boss Co-op 🔫 | dev Đức Duy</title>
+  <title>Tactical Arena 3.0 (6P Online &amp; Boss) 🔫 | dev Đức Duy</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
     :root {
       --bg: #070b14;
-      --panel: rgba(15, 23, 42, 0.94);
+      --panel: rgba(13, 20, 36, 0.94);
       --border: rgba(148, 163, 184, 0.24);
       --accent: #f59e0b;
       --blue: #38bdf8;
@@ -59,25 +59,23 @@
       overflow-y: auto;
     }
 
-    .overlay.hidden {
-      display: none;
-    }
+    .overlay.hidden { display: none; }
 
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 18px 16px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
     }
 
     .title {
       text-align: center;
-      font-size: 1.4rem;
+      font-size: 1.42rem;
       font-weight: 800;
-      background: linear-gradient(90deg, #f59e0b, #fbbf24, #38bdf8);
+      background: linear-gradient(90deg, #f59e0b, #fde047, #38bdf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 3px;
@@ -85,16 +83,16 @@
 
     .subtitle {
       text-align: center;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .section {
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
-      padding: 11px;
+      padding: 10px 12px;
       margin-bottom: 10px;
     }
 
@@ -104,18 +102,16 @@
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: var(--accent);
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
     .row {
       display: flex;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
 
-    .row:last-child {
-      margin-bottom: 0;
-    }
+    .row:last-child { margin-bottom: 0; }
 
     .input {
       flex: 1;
@@ -129,26 +125,21 @@
       outline: none;
     }
 
-    .input:focus {
-      border-color: var(--accent);
-    }
+    .input:focus { border-color: var(--accent); }
 
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 10px 13px;
-      font-size: 0.85rem;
+      padding: 10px 12px;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
-      transition: transform 0.1s, filter 0.15s;
+      transition: transform 0.1s;
       white-space: nowrap;
     }
 
-    .btn:active {
-      transform: scale(0.96);
-    }
-
+    .btn:active { transform: scale(0.96); }
     .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
     .btn-blue { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
     .btn-green { background: linear-gradient(135deg, #22c55e, #15803d); }
@@ -169,16 +160,20 @@
       text-align: center;
     }
 
-    .room-box.show {
-      display: block;
-    }
+    .room-box.show { display: block; }
 
     .room-code {
       font-size: 1.4rem;
       font-weight: 800;
       letter-spacing: 4px;
       color: var(--blue);
-      margin: 2px 0 6px;
+      margin: 2px 0 4px;
+    }
+
+    .room-players {
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      margin-bottom: 6px;
     }
 
     .status-text {
@@ -190,14 +185,12 @@
     }
 
     .controls-guide {
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       color: var(--muted);
-      line-height: 1.48;
+      line-height: 1.46;
     }
 
-    .controls-guide strong {
-      color: #e2e8f0;
-    }
+    .controls-guide strong { color: #e2e8f0; }
 
     .footer-dev {
       text-align: center;
@@ -207,7 +200,7 @@
       font-weight: 700;
     }
 
-    /* ===== IN-GAME HUD ===== */
+    /* ===== UPGRADED IN-GAME HUD ===== */
     .hud {
       position: fixed;
       inset: 0;
@@ -216,9 +209,7 @@
       display: none;
     }
 
-    .hud.show {
-      display: block;
-    }
+    .hud.show { display: block; }
 
     .hud-top {
       display: flex;
@@ -228,77 +219,141 @@
       gap: 8px;
     }
 
-    .player-stat {
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 12px;
-      padding: 7px 10px;
-      min-width: 140px;
+    .my-card {
+      background: rgba(10, 16, 30, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 8px 11px;
+      min-width: 178px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .stat-name {
-      font-size: 0.74rem;
-      font-weight: 700;
-      margin-bottom: 4px;
+    .my-header {
       display: flex;
       justify-content: space-between;
-      gap: 6px;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 5px;
     }
 
-    .bar-bg {
-      height: 7px;
-      background: rgba(255, 255, 255, 0.14);
+    .hp-num { color: #4ade80; font-size: 0.75rem; }
+
+    .bar-track {
+      height: 9px;
+      background: rgba(255, 255, 255, 0.12);
       border-radius: 99px;
       overflow: hidden;
       margin-bottom: 4px;
     }
 
-    .bar-hp {
+    .bar-hp-fill {
       height: 100%;
-      background: linear-gradient(90deg, #ef4444, #22c55e);
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e);
       width: 100%;
-      transition: width 0.12s;
+      transition: width 0.1s;
     }
 
-    .bar-shield {
-      height: 4px;
-      background: #38bdf8;
+    .bar-sh-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #38bdf8);
       width: 0%;
-      transition: width 0.12s;
+      transition: width 0.1s;
+    }
+
+    .bar-dash-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a855f7, #e879f9);
+      width: 100%;
+    }
+
+    .buff-row {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .buff-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde047;
+    }
+
+    .center-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
     }
 
     .score-pill {
-      background: rgba(15, 23, 42, 0.86);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(10, 16, 30, 0.88);
+      border: 1px solid rgba(245, 158, 11, 0.5);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.86rem;
+      padding: 6px 15px;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--accent);
-      text-align: center;
       white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
 
-    /* Boss HP Bar */
+    .hud-top-btns {
+      display: flex;
+      gap: 5px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .mini-btn {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .right-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    #minimap {
+      width: 118px;
+      height: 82px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      background: rgba(7, 11, 20, 0.84);
+    }
+
     .boss-bar-wrap {
       display: none;
       position: fixed;
-      top: 86px;
+      top: 84px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(380px, 86vw);
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid rgba(239, 68, 68, 0.6);
+      width: min(370px, 84vw);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(239, 68, 68, 0.65);
       border-radius: 12px;
       padding: 6px 10px;
     }
 
-    .boss-bar-wrap.show {
-      display: block;
-    }
+    .boss-bar-wrap.show { display: block; }
 
     .boss-label {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 800;
       color: #fca5a5;
       display: flex;
@@ -317,42 +372,57 @@
       height: 100%;
       width: 100%;
       background: linear-gradient(90deg, #dc2626, #f97316, #facc15);
-      transition: width 0.1s;
     }
 
-    .hud-top-btns {
+    /* Bottom Ammo & Weapon UI */
+    .bottom-hud {
       position: fixed;
-      top: 52px;
+      bottom: 8px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 5px;
-      pointer-events: auto;
-      flex-wrap: wrap;
-      justify-content: center;
+      max-width: 96vw;
     }
 
-    .mini-btn {
-      background: rgba(15, 23, 42, 0.8);
+    .ammo-panel {
+      background: rgba(10, 16, 30, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #e2e8f0;
-      border-radius: 999px;
-      padding: 4px 9px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      cursor: pointer;
+      border-radius: 12px;
+      padding: 4px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
     }
 
-    /* Weapon Bar */
+    .ammo-count { color: #fde047; font-size: 0.88rem; }
+
+    .reload-track {
+      width: 72px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 99px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .reload-track.show { display: block; }
+
+    .reload-fill {
+      height: 100%;
+      background: #38bdf8;
+      width: 0%;
+    }
+
     .weapon-bar {
-      position: fixed;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
       display: flex;
-      gap: 5px;
+      gap: 4px;
       pointer-events: auto;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(10, 16, 30, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 4px;
       border-radius: 12px;
@@ -362,27 +432,29 @@
 
     .wep-slot {
       background: rgba(255, 255, 255, 0.06);
-      border: 1px solid transparent;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       color: #cbd5e1;
       border-radius: 8px;
       padding: 5px 8px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 3px;
     }
 
     .wep-slot.active {
-      background: rgba(245, 158, 11, 0.22);
+      background: rgba(245, 158, 11, 0.25);
       border-color: var(--accent);
-      color: var(--accent);
+      color: #fde047;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.3);
     }
 
-    .wep-slot.locked {
-      display: none;
-    }
+    .wep-slot.locked { display: none; }
 
-    /* ===== ON-SCREEN WASD + JOYSTICK ===== */
+    /* ===== TOUCH CONTROLS ===== */
     .touch-controls {
       position: fixed;
       inset: 0;
@@ -391,17 +463,14 @@
       display: none;
     }
 
-    .touch-controls.active {
-      display: block;
-    }
+    .touch-controls.active { display: block; }
 
-    /* WASD Pad */
     .wasd-pad {
       position: fixed;
       left: 14px;
-      bottom: 54px;
-      width: 148px;
-      height: 102px;
+      bottom: 78px;
+      width: 146px;
+      height: 100px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(2, 1fr);
@@ -409,16 +478,14 @@
       pointer-events: auto;
     }
 
-    .wasd-pad.hidden {
-      display: none;
-    }
+    .wasd-pad.hidden { display: none; }
 
     .wasd-key {
       border: 1.5px solid rgba(255, 255, 255, 0.28);
       background: rgba(15, 23, 42, 0.72);
       color: #f8fafc;
       border-radius: 10px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -427,23 +494,18 @@
       touch-action: none;
     }
 
-    .wasd-key.pressed, .wasd-key:active {
-      background: rgba(56, 189, 248, 0.45);
-      border-color: var(--blue);
-      transform: scale(0.95);
-    }
+    .wasd-key.pressed { background: rgba(56, 189, 248, 0.45); border-color: var(--blue); }
 
     .key-w { grid-column: 2; grid-row: 1; }
     .key-a { grid-column: 1; grid-row: 2; }
     .key-s { grid-column: 2; grid-row: 2; }
     .key-d { grid-column: 3; grid-row: 2; }
 
-    /* Joysticks */
     .joy-zone {
       position: fixed;
-      bottom: 52px;
-      width: 124px;
-      height: 124px;
+      bottom: 76px;
+      width: 120px;
+      height: 120px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.06);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
@@ -459,9 +521,9 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 46px;
-      height: 46px;
-      margin: -23px 0 0 -23px;
+      width: 44px;
+      height: 44px;
+      margin: -22px 0 0 -22px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.28);
       border: 2px solid rgba(255, 255, 255, 0.55);
@@ -475,21 +537,21 @@
 
     .touch-action-btn {
       position: fixed;
-      right: 20px;
+      right: 18px;
       pointer-events: auto;
       border-radius: 50%;
       width: 48px;
       height: 48px;
       border: 1.5px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.82);
+      background: rgba(15, 23, 42, 0.84);
       color: #fff;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    #btn-dash { bottom: 184px; border-color: rgba(56, 189, 248, 0.65); }
-    #btn-reload { bottom: 184px; right: 76px; border-color: rgba(245, 158, 11, 0.65); }
+    #btn-dash { bottom: 204px; border-color: rgba(168, 85, 247, 0.7); }
+    #btn-reload { bottom: 204px; right: 74px; border-color: rgba(245, 158, 11, 0.7); }
 
     /* Result Modal */
     .result-modal {
@@ -503,9 +565,7 @@
       padding: 20px;
     }
 
-    .result-modal.show {
-      display: flex;
-    }
+    .result-modal.show { display: flex; }
 
     .result-box {
       background: var(--panel);
@@ -517,29 +577,20 @@
       width: 100%;
     }
 
-    .result-box h2 {
-      font-size: 1.35rem;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .result-box p {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-bottom: 16px;
-    }
+    .result-box h2 { font-size: 1.35rem; color: var(--accent); margin-bottom: 8px; }
+    .result-box p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 16px; }
 
     .toast {
       position: fixed;
-      bottom: 66px;
+      top: 120px;
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.96);
       border: 1px solid var(--accent);
       color: #fff;
-      padding: 8px 16px;
+      padding: 7px 15px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       z-index: 40;
       opacity: 0;
       pointer-events: none;
@@ -548,9 +599,7 @@
       max-width: 90vw;
     }
 
-    .toast.show {
-      opacity: 1;
-    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -559,26 +608,30 @@
   <!-- LOBBY -->
   <div id="lobby" class="overlay">
     <div class="card">
-      <h1 class="title">🔫 TACTICAL ARENA 2.0</h1>
-      <p class="subtitle">PvP Đối Kháng &amp; Co-op Vượt Ải Bắn Boss Loot Súng</p>
+      <h1 class="title">🔫 TACTICAL ARENA 3.0</h1>
+      <p class="subtitle">Phòng 6 người Online • Nhà cửa &amp; Cây cỏ • 9 Vũ Khí • Boss &amp; Buff</p>
 
       <div class="section">
         <div class="section-title">1. Tên chiến binh</div>
         <div class="row">
-          <input id="player-name" class="input" type="text" maxlength="16" placeholder="Nhập tên của bạn..." value="Đức Duy" />
+          <input id="player-name" class="input" type="text" maxlength="14" placeholder="Nhập tên của bạn..." value="Đức Duy" />
         </div>
       </div>
 
       <div class="section">
-        <div class="section-title">2. Chơi Online 2 Người (PvP hoặc Co-op Boss)</div>
+        <div class="section-title">2. Phòng Online Tối Đa 6 Người</div>
         <div class="row">
-          <button id="host-pvp-btn" class="btn btn-amber" style="flex: 1;">⚔️ Tạo PvP</button>
+          <button id="host-pvp-btn" class="btn btn-amber" style="flex: 1;">⚔️ Tạo PvP (3v3)</button>
           <button id="host-coop-btn" class="btn btn-purple" style="flex: 1;">👹 Tạo Co-op Boss</button>
         </div>
         <div id="room-box" class="room-box">
-          <div style="font-size: 0.76rem; color: #cbd5e1;">Mã phòng (gửi bạn bè):</div>
+          <div style="font-size: 0.74rem; color: #cbd5e1;">Mã phòng (tối đa 6 người):</div>
           <div id="room-code-display" class="room-code">----</div>
-          <button id="copy-invite-btn" class="btn btn-ghost" style="font-size: 0.76rem; padding: 5px 11px;">🔗 Copy Link Mời Bạn</button>
+          <div id="room-players" class="room-players">Người chơi: 1/6</div>
+          <div class="row" style="justify-content: center;">
+            <button id="copy-invite-btn" class="btn btn-ghost" style="font-size: 0.74rem; padding: 6px 10px;">🔗 Copy Link Mời</button>
+            <button id="start-room-btn" class="btn btn-green" style="font-size: 0.74rem; padding: 6px 12px;">▶ Bắt đầu trận</button>
+          </div>
         </div>
         <div class="row" style="margin-top: 8px;">
           <input id="join-code-input" class="input" type="text" maxlength="6" placeholder="Nhập mã phòng..." />
@@ -590,13 +643,13 @@
       <div class="section">
         <div class="section-title">3. Chơi ngay 1 mình</div>
         <div class="row">
-          <button id="bot-pvp-btn" class="btn btn-green" style="flex: 1;">🤖 PvP Bot AI</button>
-          <button id="solo-boss-btn" class="btn btn-purple" style="flex: 1;">👹 Vượt Ải Boss (+Bot)</button>
+          <button id="bot-pvp-btn" class="btn btn-green" style="flex: 1;">🤖 PvP 3v3 Bot</button>
+          <button id="solo-boss-btn" class="btn btn-purple" style="flex: 1;">👹 Vượt Ải Boss</button>
         </div>
       </div>
 
       <div class="controls-guide">
-        <strong>Mới:</strong> Máu trâu hơn (150 HP) • <strong>AWM 1 viên chết luôn</strong> • Nút <strong>W A S D</strong> trên màn hình • <strong>Vượt ải Boss</strong> nhặt súng VIP (Railgun ⚡, Minigun 🔥)
+        <strong>Vũ khí:</strong> Phím <code>1–9</code> (Katana 🗡️ tầm gần, Lục đôi, AK-47, Shotgun, AWM 1 viên chết, SMG, Bazooka 🚀, + Loot Railgun ⚡ &amp; Minigun 🔥) • <code>WASD</code> di chuyển • <code>Space</code> Dash • <code>R</code> Nạp đạn
       </div>
       <div class="footer-dev">dev Đức Duy</div>
     </div>
@@ -605,44 +658,58 @@
   <!-- HUD -->
   <div id="hud" class="hud">
     <div class="hud-top">
-      <div class="player-stat">
-        <div class="stat-name"><span id="p1-label">Bạn</span><span id="p1-ammo">30/30</span></div>
-        <div class="bar-bg"><div id="p1-hp" class="bar-hp"></div></div>
-        <div class="bar-bg" style="height: 4px; margin-bottom: 0;"><div id="p1-sh" class="bar-shield"></div></div>
+      <div class="my-card">
+        <div class="my-header">
+          <span id="my-name">Bạn</span>
+          <span class="hp-num" id="my-hp-num">150/150</span>
+        </div>
+        <div class="bar-track"><div id="my-hp-bar" class="bar-hp-fill"></div></div>
+        <div class="bar-track" style="height: 5px;"><div id="my-sh-bar" class="bar-sh-fill"></div></div>
+        <div class="bar-track" style="height: 4px; margin-bottom: 0;"><div id="my-dash-bar" class="bar-dash-fill"></div></div>
+        <div class="buff-row" id="buff-row"></div>
       </div>
 
-      <div class="score-pill" id="score-pill">0 - 0</div>
+      <div class="center-hud">
+        <div class="score-pill" id="score-pill">Xanh 0 - 0 Đỏ</div>
+        <div class="hud-top-btns">
+          <button id="pad-toggle-btn" class="mini-btn">⌨️ WASD</button>
+          <button id="sound-btn" class="mini-btn">🔊 Tiếng</button>
+          <button id="fs-btn" class="mini-btn">⛶ Full</button>
+          <button id="quit-btn" class="mini-btn">🚪 Thoát</button>
+        </div>
+      </div>
 
-      <div class="player-stat" style="text-align: right;">
-        <div class="stat-name"><span id="p2-hp-text">150 HP</span><span id="p2-label">Đối thủ</span></div>
-        <div class="bar-bg"><div id="p2-hp" class="bar-hp"></div></div>
-        <div class="bar-bg" style="height: 4px; margin-bottom: 0;"><div id="p2-sh" class="bar-shield"></div></div>
+      <div class="right-hud">
+        <canvas id="minimap" width="118" height="82"></canvas>
       </div>
     </div>
 
     <div id="boss-bar-wrap" class="boss-bar-wrap">
-      <div class="boss-label"><span id="boss-name">👹 BOSS KHỔNG LỒ</span><span id="boss-hp-text">1000/1000</span></div>
+      <div class="boss-label"><span id="boss-name">👹 BOSS KHỔNG LỒ</span><span id="boss-hp-text">1500/1500</span></div>
       <div class="boss-hp-bg"><div id="boss-hp-fill" class="boss-hp-fill"></div></div>
     </div>
 
-    <div class="hud-top-btns">
-      <button id="pad-toggle-btn" class="mini-btn">⌨️ WASD</button>
-      <button id="sound-btn" class="mini-btn">🔊 Âm thanh</button>
-      <button id="fs-btn" class="mini-btn">⛶ Full</button>
-      <button id="quit-btn" class="mini-btn">🚪 Thoát</button>
-    </div>
-
-    <div class="weapon-bar" id="weapon-bar">
-      <button class="wep-slot active" data-w="0">1. AK-47</button>
-      <button class="wep-slot" data-w="1">2. Shotgun</button>
-      <button class="wep-slot" data-w="2">3. AWM (1 Hit)</button>
-      <button class="wep-slot" data-w="3">4. SMG</button>
-      <button class="wep-slot locked" data-w="4" id="slot-rail">5. ⚡ Railgun</button>
-      <button class="wep-slot locked" data-w="5" id="slot-mini">6. 🔥 Minigun</button>
+    <div class="bottom-hud">
+      <div class="ammo-panel">
+        <span id="cur-wep-name">🔥 AK-47</span>
+        <span class="ammo-count" id="cur-ammo">30 / 30</span>
+        <div id="reload-track" class="reload-track"><div id="reload-fill" class="reload-fill"></div></div>
+      </div>
+      <div class="weapon-bar" id="weapon-bar">
+        <button class="wep-slot" data-w="0">1. 🗡️ Katana</button>
+        <button class="wep-slot" data-w="1">2. 🔫 Lục đôi</button>
+        <button class="wep-slot active" data-w="2">3. 🔥 AK-47</button>
+        <button class="wep-slot" data-w="3">4. 💥 Shotgun</button>
+        <button class="wep-slot" data-w="4">5. 🎯 AWM</button>
+        <button class="wep-slot" data-w="5">6. ⚡ SMG</button>
+        <button class="wep-slot" data-w="6">7. 🚀 Bazooka</button>
+        <button class="wep-slot locked" data-w="7" id="slot-rail">8. 🔮 Railgun</button>
+        <button class="wep-slot locked" data-w="8" id="slot-mini">9. 🌀 Minigun</button>
+      </div>
     </div>
   </div>
 
-  <!-- TOUCH / ON-SCREEN CONTROLS -->
+  <!-- TOUCH CONTROLS -->
   <div id="touch-controls" class="touch-controls">
     <div id="wasd-pad" class="wasd-pad">
       <button class="wasd-key key-w" data-dir="w">W</button>
@@ -660,7 +727,7 @@
   <div id="result-modal" class="result-modal">
     <div class="result-box">
       <h2 id="result-title">🏆 CHIẾN THẮNG!</h2>
-      <p id="result-desc">Tỉ số: 3 - 1</p>
+      <p id="result-desc"></p>
       <button id="rematch-btn" class="btn btn-amber" style="width: 100%; margin-bottom: 8px;">🔄 Chơi lại</button>
       <button id="back-lobby-btn" class="btn btn-ghost" style="width: 100%;">Về sảnh</button>
     </div>
@@ -669,52 +736,116 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // ===== CONSTANTS & WEAPONS =====
-    const WORLD_W = 1600;
-    const WORLD_H = 1000;
+    // ===== MAP & WEAPON CONSTANTS =====
+    const WORLD_W = 2600;
+    const WORLD_H = 1800;
     const PLAYER_R = 18;
     const MAX_HP = 150;
     const MAX_SHIELD = 75;
-    const WIN_SCORE = 3;
+    const WIN_SCORE = 15; // First team to 15 kills in 3v3 PvP
 
     const WEAPONS = [
-      { name: "AK-47", dmg: 20, fireRate: 135, speed: 15, spread: 0.06, pellets: 1, mag: 30, reloadMs: 1050, color: "#fbbf24", len: 26, shake: 3 },
-      { name: "Shotgun", dmg: 16, fireRate: 600, speed: 13, spread: 0.28, pellets: 5, mag: 6, reloadMs: 1250, color: "#fb7185", len: 24, shake: 8 },
-      { name: "AWM", dmg: 260, fireRate: 1250, speed: 28, spread: 0.005, pellets: 1, mag: 4, reloadMs: 1600, color: "#38bdf8", len: 36, shake: 12, laser: true },
-      { name: "SMG", dmg: 13, fireRate: 75, speed: 14, spread: 0.12, pellets: 1, mag: 40, reloadMs: 900, color: "#a3e635", len: 20, shake: 2 },
-      // Loot-only VIP weapons in Boss Wave mode
-      { name: "Railgun", dmg: 120, fireRate: 700, speed: 30, spread: 0.0, pellets: 1, mag: 8, reloadMs: 1300, color: "#c084fc", len: 34, shake: 10, pierce: true },
-      { name: "Minigun", dmg: 16, fireRate: 52, speed: 16, spread: 0.16, pellets: 1, mag: 80, reloadMs: 1500, color: "#f97316", len: 30, shake: 3 },
+      { name: "🗡️ Katana", melee: true, dmg: 80, fireRate: 300, range: 84, arc: 1.8, mag: 999, reloadMs: 0, color: "#38bdf8", len: 34, shake: 5 },
+      { name: "🔫 Lục đôi", dmg: 24, fireRate: 210, speed: 16, spread: 0.05, pellets: 2, mag: 18, reloadMs: 950, color: "#e2e8f0", len: 20, shake: 3 },
+      { name: "🔥 AK-47", dmg: 22, fireRate: 130, speed: 16, spread: 0.055, pellets: 1, mag: 30, reloadMs: 1050, color: "#fbbf24", len: 26, shake: 3 },
+      { name: "💥 Shotgun", dmg: 17, fireRate: 580, speed: 14, spread: 0.3, pellets: 6, mag: 6, reloadMs: 1200, color: "#fb7185", len: 24, shake: 8 },
+      { name: "🎯 AWM", dmg: 280, fireRate: 1250, speed: 30, spread: 0.004, pellets: 1, mag: 4, reloadMs: 1600, color: "#38bdf8", len: 36, shake: 12, laser: true },
+      { name: "⚡ SMG", dmg: 14, fireRate: 68, speed: 15, spread: 0.12, pellets: 1, mag: 42, reloadMs: 880, color: "#a3e635", len: 20, shake: 2 },
+      { name: "🚀 Bazooka", dmg: 115, fireRate: 1400, speed: 11, spread: 0.01, pellets: 1, mag: 3, reloadMs: 1700, color: "#f97316", len: 32, shake: 14, rocket: true },
+      { name: "🔮 Railgun", dmg: 145, fireRate: 680, speed: 32, spread: 0, pellets: 1, mag: 8, reloadMs: 1250, color: "#c084fc", len: 34, shake: 10, pierce: true },
+      { name: "🌀 Minigun", dmg: 18, fireRate: 48, speed: 17, spread: 0.15, pellets: 1, mag: 90, reloadMs: 1500, color: "#facc15", len: 30, shake: 3 },
     ];
 
-    const INITIAL_OBSTACLES = [
-      { id: 1, x: 740, y: 410, w: 120, h: 28, type: "concrete" },
-      { id: 2, x: 740, y: 562, w: 120, h: 28, type: "concrete" },
-      { id: 3, x: 630, y: 455, w: 28, h: 90, type: "concrete" },
-      { id: 4, x: 942, y: 455, w: 28, h: 90, type: "concrete" },
-      { id: 5, x: 260, y: 190, w: 140, h: 28, type: "concrete" },
-      { id: 6, x: 260, y: 218, w: 28, h: 95, type: "concrete" },
-      { id: 7, x: 1200, y: 782, w: 140, h: 28, type: "concrete" },
-      { id: 8, x: 1312, y: 687, w: 28, h: 95, type: "concrete" },
-      { id: 9, x: 260, y: 760, w: 140, h: 28, type: "concrete" },
-      { id: 10, x: 1200, y: 210, w: 140, h: 28, type: "concrete" },
-      { id: 11, x: 470, y: 310, w: 50, h: 50, type: "crate", hp: 80, maxHp: 80 },
-      { id: 12, x: 470, y: 640, w: 50, h: 50, type: "crate", hp: 80, maxHp: 80 },
-      { id: 13, x: 1080, y: 310, w: 50, h: 50, type: "crate", hp: 80, maxHp: 80 },
-      { id: 14, x: 1080, y: 640, w: 50, h: 50, type: "crate", hp: 80, maxHp: 80 },
-      { id: 15, x: 775, y: 210, w: 50, h: 50, type: "crate", hp: 80, maxHp: 80 },
-      { id: 16, x: 775, y: 740, w: 50, h: 50, type: "crate", hp: 80, maxHp: 80 },
-      { id: 17, x: 550, y: 483, w: 36, h: 36, type: "barrel", hp: 40, maxHp: 40 },
-      { id: 18, x: 1014, y: 483, w: 36, h: 36, type: "barrel", hp: 40, maxHp: 40 },
-      { id: 19, x: 782, y: 110, w: 36, h: 36, type: "barrel", hp: 40, maxHp: 40 },
-      { id: 20, x: 782, y: 854, w: 36, h: 36, type: "barrel", hp: 40, maxHp: 40 },
-      { id: 21, x: 370, y: 460, w: 80, h: 80, type: "bush" },
-      { id: 22, x: 1150, y: 460, w: 80, h: 80, type: "bush" },
+    // Houses (each has walls with open doorways) + Barricades + Crates + Barrels + Trees + Bushes
+    const HOUSES = [
+      { x: 340, y: 280, w: 320, h: 240, floor: "#1e293b", label: "NHÀ BẮC" },
+      { x: 1940, y: 1280, w: 320, h: 240, floor: "#1e293b", label: "NHÀ NAM" },
+      { x: 1940, y: 280, w: 280, h: 220, floor: "#1e293b", label: "KHO ĐÔNG" },
+      { x: 360, y: 1280, w: 280, h: 220, floor: "#1e293b", label: "KHO TÂY" },
     ];
+
+    function buildInitialObstacles() {
+      const obs = [];
+      let id = 1;
+      // Generate walls with doorways for each house
+      for (const h of HOUSES) {
+        const t = 22;
+        const door = 84;
+        // Top wall (split with door)
+        obs.push({ id: id++, x: h.x, y: h.y, w: (h.w - door) / 2, h: t, type: "wall" });
+        obs.push({ id: id++, x: h.x + (h.w + door) / 2, y: h.y, w: (h.w - door) / 2, h: t, type: "wall" });
+        // Bottom wall (split with door)
+        obs.push({ id: id++, x: h.x, y: h.y + h.h - t, w: (h.w - door) / 2, h: t, type: "wall" });
+        obs.push({ id: id++, x: h.x + (h.w + door) / 2, y: h.y + h.h - t, w: (h.w - door) / 2, h: t, type: "wall" });
+        // Left & Right walls (split with side doors)
+        obs.push({ id: id++, x: h.x, y: h.y + t, w: t, h: (h.h - door) / 2 - t, type: "wall" });
+        obs.push({ id: id++, x: h.x, y: h.y + (h.h + door) / 2, w: t, h: (h.h - door) / 2 - t, type: "wall" });
+        obs.push({ id: id++, x: h.x + h.w - t, y: h.y + t, w: t, h: (h.h - door) / 2 - t, type: "wall" });
+        obs.push({ id: id++, x: h.x + h.w - t, y: h.y + (h.h + door) / 2, w: t, h: (h.h - door) / 2 - t, type: "wall" });
+      }
+
+      // Center Fortress & Steel Barricades
+      const barriers = [
+        [1180, 740, 240, 26, "shield_wall"],
+        [1180, 1034, 240, 26, "shield_wall"],
+        [1060, 810, 26, 180, "shield_wall"],
+        [1514, 810, 26, 180, "shield_wall"],
+        [860, 520, 130, 24, "wall"],
+        [1610, 520, 130, 24, "wall"],
+        [860, 1256, 130, 24, "wall"],
+        [1610, 1256, 130, 24, "wall"],
+        [1240, 380, 120, 26, "shield_wall"],
+        [1240, 1394, 120, 26, "shield_wall"],
+      ];
+      for (const [x, y, w, h, type] of barriers) {
+        obs.push({ id: id++, x, y, w, h, type });
+      }
+
+      // Destructible Crates
+      const crates = [
+        [760, 875], [1790, 875], [1275, 580], [1275, 1170],
+        [480, 380], [2080, 1380], [500, 900], [2050, 900],
+      ];
+      for (const [x, y] of crates) {
+        obs.push({ id: id++, x, y, w: 50, h: 50, type: "crate", hp: 85, maxHp: 85 });
+      }
+
+      // Explosive Barrels
+      const barrels = [
+        [980, 882], [1584, 882], [1282, 240], [1282, 1524],
+        [700, 420], [1860, 1340], [700, 1340], [1860, 420],
+      ];
+      for (const [x, y] of barrels) {
+        obs.push({ id: id++, x, y, w: 36, h: 36, type: "barrel", hp: 40, maxHp: 40 });
+      }
+
+      // Solid Trees (trunk collision + leafy canopy)
+      const trees = [
+        [820, 240], [1740, 240], [820, 1520], [1740, 1520],
+        [200, 880], [2360, 880], [1050, 620], [1510, 1140],
+      ];
+      for (const [x, y] of trees) {
+        obs.push({ id: id++, x, y, w: 46, h: 46, type: "tree" });
+      }
+
+      // Stealth Bushes
+      const bushes = [
+        [620, 640], [1900, 640], [620, 1080], [1900, 1080],
+        [1260, 860], [920, 860], [1600, 860],
+      ];
+      for (const [x, y] of bushes) {
+        obs.push({ id: id++, x, y, w: 86, h: 86, type: "bush" });
+      }
+
+      return obs;
+    }
 
     // ===== DOM =====
     const canvas = document.getElementById("game-canvas");
     const ctx = canvas.getContext("2d");
+    const minimap = document.getElementById("minimap");
+    const mmCtx = minimap.getContext("2d");
+
     const lobby = document.getElementById("lobby");
     const hud = document.getElementById("hud");
     const touchControls = document.getElementById("touch-controls");
@@ -725,7 +856,9 @@
     const hostCoopBtn = document.getElementById("host-coop-btn");
     const roomBox = document.getElementById("room-box");
     const roomCodeDisplay = document.getElementById("room-code-display");
+    const roomPlayersEl = document.getElementById("room-players");
     const copyInviteBtn = document.getElementById("copy-invite-btn");
+    const startRoomBtn = document.getElementById("start-room-btn");
     const joinCodeInput = document.getElementById("join-code-input");
     const joinBtn = document.getElementById("join-btn");
     const netStatus = document.getElementById("net-status");
@@ -733,28 +866,30 @@
     const soloBossBtn = document.getElementById("solo-boss-btn");
     const toastEl = document.getElementById("toast");
 
-    const p1Label = document.getElementById("p1-label");
-    const p1Ammo = document.getElementById("p1-ammo");
-    const p1HpBar = document.getElementById("p1-hp");
-    const p1ShBar = document.getElementById("p1-sh");
-    const p2Label = document.getElementById("p2-label");
-    const p2HpText = document.getElementById("p2-hp-text");
-    const p2HpBar = document.getElementById("p2-hp");
-    const p2ShBar = document.getElementById("p2-sh");
+    const myNameEl = document.getElementById("my-name");
+    const myHpNum = document.getElementById("my-hp-num");
+    const myHpBar = document.getElementById("my-hp-bar");
+    const myShBar = document.getElementById("my-sh-bar");
+    const myDashBar = document.getElementById("my-dash-bar");
+    const buffRow = document.getElementById("buff-row");
     const scorePill = document.getElementById("score-pill");
-
     const bossBarWrap = document.getElementById("boss-bar-wrap");
     const bossNameEl = document.getElementById("boss-name");
     const bossHpText = document.getElementById("boss-hp-text");
     const bossHpFill = document.getElementById("boss-hp-fill");
 
+    const curWepName = document.getElementById("cur-wep-name");
+    const curAmmoEl = document.getElementById("cur-ammo");
+    const reloadTrack = document.getElementById("reload-track");
+    const reloadFill = document.getElementById("reload-fill");
+    const weaponSlots = document.querySelectorAll(".wep-slot");
+    const slotRail = document.getElementById("slot-rail");
+    const slotMini = document.getElementById("slot-mini");
+
     const padToggleBtn = document.getElementById("pad-toggle-btn");
     const soundBtn = document.getElementById("sound-btn");
     const fsBtn = document.getElementById("fs-btn");
     const quitBtn = document.getElementById("quit-btn");
-    const weaponSlots = document.querySelectorAll(".wep-slot");
-    const slotRail = document.getElementById("slot-rail");
-    const slotMini = document.getElementById("slot-mini");
     const resultModal = document.getElementById("result-modal");
     const resultTitle = document.getElementById("result-title");
     const resultDesc = document.getElementById("result-desc");
@@ -775,35 +910,35 @@
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-        if (type === "shoot_0" || type === "shoot_3" || type === "shoot_5") {
+        if (type === "slash") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        } else if (type === "boom") {
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(type === "shoot_0" ? 300 : 440, now);
-          osc.frequency.exponentialRampToValueAtTime(55, now + 0.08);
-          gain.gain.setValueAtTime(0.13, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-        } else if (type === "shoot_1" || type === "shoot_2" || type === "shoot_4") {
-          osc.type = type === "shoot_4" ? "square" : "triangle";
-          osc.frequency.setValueAtTime(type === "shoot_2" ? 620 : type === "shoot_4" ? 860 : 210, now);
-          osc.frequency.exponentialRampToValueAtTime(35, now + 0.2);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.frequency.setValueAtTime(125, now);
+          osc.frequency.exponentialRampToValueAtTime(22, now + 0.36);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
         } else if (type === "hit") {
           osc.type = "sine";
           osc.frequency.setValueAtTime(980, now);
           gain.gain.setValueAtTime(0.09, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        } else if (type === "boom") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(120, now);
-          osc.frequency.exponentialRampToValueAtTime(22, now + 0.35);
-          gain.gain.setValueAtTime(0.3, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
         } else if (type === "loot") {
           osc.type = "sine";
           osc.frequency.setValueAtTime(660, now);
           osc.frequency.setValueAtTime(990, now + 0.07);
           gain.gain.setValueAtTime(0.12, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        } else {
+          osc.type = type === "shoot_4" || type === "shoot_7" ? "triangle" : "sawtooth";
+          osc.frequency.setValueAtTime(type === "shoot_4" ? 640 : type === "shoot_7" ? 880 : 320, now);
+          osc.frequency.exponentialRampToValueAtTime(45, now + 0.14);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         }
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -820,13 +955,15 @@
     }
 
     // ===== STATE =====
-    let mode = "pvp_bot"; // "pvp_bot" | "pvp_host" | "pvp_client" | "coop_solo" | "coop_host" | "coop_client"
+    let mode = "pvp_bot";
     let isCoopMode = false;
     let gameRunning = false;
     let myIndex = 0;
+    let players = [];
     let obstacles = [];
     let bullets = [];
     let particles = [];
+    let slashes = [];
     let shells = [];
     let floatTexts = [];
     let pickups = [];
@@ -834,38 +971,11 @@
     let scores = [0, 0];
     let wave = 1;
     let waveNextAt = 0;
-    let roundPauseUntil = 0;
     let matchOver = false;
     let screenShake = 0;
     let pickupTimer = 0;
     let useWasdButtons = true;
 
-    function makePlayer(idx, name, coop) {
-      return {
-        idx,
-        name: name || (idx === 0 ? "P1" : "P2"),
-        x: coop ? 200 : idx === 0 ? 140 : WORLD_W - 140,
-        y: coop ? (idx === 0 ? WORLD_H * 0.42 : WORLD_H * 0.58) : WORLD_H / 2,
-        angle: idx === 0 || coop ? 0 : Math.PI,
-        hp: MAX_HP,
-        maxHp: MAX_HP,
-        shield: 25,
-        weapon: 0,
-        ammo: WEAPONS[0].mag,
-        unlockedWeapons: [true, true, true, true, false, false],
-        reloadingUntil: 0,
-        lastShot: 0,
-        dashUntil: 0,
-        dashCooldownUntil: 0,
-        muzzleFlashUntil: 0,
-        hitFlashUntil: 0,
-        reviveAt: 0,
-      };
-    }
-
-    let players = [makePlayer(0, "Bạn", false), makePlayer(1, "Đối thủ", false)];
-
-    // Inputs
     const keys = {};
     const touchWasd = { w: false, a: false, s: false, d: false };
     let mouseX = 0, mouseY = 0, mouseDown = false;
@@ -875,53 +985,136 @@
     let wantReload = false;
     let wantWeapon = -1;
 
-    // ===== PEERJS =====
+    function getSpawnPos(team, idx) {
+      if (isCoopMode) {
+        return { x: 180 + (idx % 2) * 70, y: 700 + (idx % 3) * 180 };
+      }
+      if (team === 0) return { x: 140 + (idx % 2) * 50, y: 500 + Math.floor(idx / 2) * 350 };
+      return { x: WORLD_W - 140 - (idx % 2) * 50, y: 500 + Math.floor(idx / 2) * 350 };
+    }
+
+    function makePlayer(idx, name, team, isBot = false) {
+      const sp = getSpawnPos(team, idx);
+      return {
+        idx,
+        name: name || `P${idx + 1}`,
+        team,
+        isBot,
+        x: sp.x,
+        y: sp.y,
+        angle: team === 0 ? 0 : Math.PI,
+        hp: MAX_HP,
+        maxHp: MAX_HP,
+        shield: 25,
+        weapon: 2, // Start with AK-47
+        ammo: WEAPONS[2].mag,
+        unlockedWeapons: [true, true, true, true, true, true, true, false, false],
+        reloadingUntil: 0,
+        reloadTotal: 0,
+        lastShot: 0,
+        dashUntil: 0,
+        dashCooldownUntil: 0,
+        speedBuffUntil: 0,
+        dmgBuffUntil: 0,
+        muzzleFlashUntil: 0,
+        hitFlashUntil: 0,
+        respawnAt: 0,
+      };
+    }
+
+    // ===== 6-PLAYER PEERJS MULTIPLAYER =====
     let peer = null;
-    let conn = null;
+    let hostConns = []; // Host holds up to 5 client connections
+    let clientConn = null;
+    let remoteInputs = {};
     let currentRoomCode = "";
     let pendingHostCoop = false;
     let lastNetSend = 0;
-    let remoteInput = { mx: 0, my: 0, ang: Math.PI, shoot: false, dash: false, reload: false, wep: -1 };
 
     function cleanupPeer() {
-      if (conn) { try { conn.close(); } catch {} conn = null; }
+      hostConns.forEach((c) => { try { c.close(); } catch {} });
+      hostConns = [];
+      if (clientConn) { try { clientConn.close(); } catch {} clientConn = null; }
       if (peer) { try { peer.destroy(); } catch {} peer = null; }
     }
 
+    function updateLobbyRoomCount() {
+      const total = 1 + hostConns.length;
+      roomPlayersEl.textContent = `Người chơi trong phòng: ${total}/6`;
+    }
+
     function createRoom(coop) {
-      if (typeof Peer === "undefined") {
-        netStatus.textContent = "❌ Không tải được PeerJS!";
-        return;
-      }
+      if (typeof Peer === "undefined") { netStatus.textContent = "❌ Không tải được PeerJS!"; return; }
       cleanupPeer();
       pendingHostCoop = coop;
       const code = String(Math.floor(1000 + Math.random() * 9000));
       currentRoomCode = code;
-      netStatus.textContent = `⏳ Đang tạo phòng ${coop ? "Co-op Boss" : "PvP"}...`;
-      peer = new Peer("duy-pvp-" + code);
+      netStatus.textContent = "⏳ Đang mở phòng 6 người...";
+      peer = new Peer("duy-arena-" + code);
       peer.on("open", () => {
         roomCodeDisplay.textContent = code;
         roomBox.classList.add("show");
-        netStatus.textContent = `⏳ Chờ đồng đội/đối thủ vào phòng (${coop ? "Co-op Boss" : "PvP"})...`;
+        updateLobbyRoomCount();
+        netStatus.textContent = `✅ Phòng sẵn sàng! Chờ bạn bè vào rồi bấm Bắt đầu.`;
       });
       peer.on("connection", (c) => {
-        conn = c;
-        setupHostConnection();
+        if (hostConns.length >= 5) {
+          c.on("open", () => { c.send({ t: "full" }); setTimeout(() => c.close(), 200); });
+          return;
+        }
+        const assignedIdx = hostConns.length + 1;
+        c._pIdx = assignedIdx;
+        c._pName = "Chiến binh " + (assignedIdx + 1);
+        hostConns.push(c);
+        updateLobbyRoomCount();
+
+        c.on("open", () => {
+          c.send({ t: "welcome", idx: assignedIdx, coop: pendingHostCoop });
+          if (gameRunning) {
+            // Hot-join mid-match
+            const team = pendingHostCoop ? 0 : assignedIdx % 2;
+            players[assignedIdx] = makePlayer(assignedIdx, c._pName, team, false);
+          }
+        });
+        c.on("data", (msg) => {
+          if (msg.t === "hello") {
+            c._pName = (msg.name || c._pName).slice(0, 14);
+            if (players[assignedIdx]) players[assignedIdx].name = c._pName;
+          } else if (msg.t === "in") {
+            remoteInputs[assignedIdx] = msg;
+          } else if (msg.t === "rematch") {
+            resetMatch();
+          }
+        });
+        c.on("close", () => {
+          hostConns = hostConns.filter((x) => x !== c);
+          updateLobbyRoomCount();
+        });
       });
-      peer.on("error", (err) => {
-        netStatus.textContent = "❌ Lỗi mạng: " + (err.type || err.message);
-      });
+      peer.on("error", (err) => { netStatus.textContent = "❌ Lỗi: " + (err.type || err.message); });
     }
 
     hostPvpBtn.addEventListener("click", () => createRoom(false));
     hostCoopBtn.addEventListener("click", () => createRoom(true));
+
+    startRoomBtn.addEventListener("click", () => {
+      const hostName = playerNameInput.value.trim() || "Host";
+      const m = pendingHostCoop ? "coop_host" : "pvp_host";
+      const list = [{ idx: 0, name: hostName, team: 0, bot: false }];
+      hostConns.forEach((c) => {
+        const team = pendingHostCoop ? 0 : c._pIdx % 2;
+        list.push({ idx: c._pIdx, name: c._pName, team, bot: false });
+      });
+      hostConns.forEach((c) => c.send({ t: "start", coop: pendingHostCoop }));
+      startMatch(m, 0, list);
+    });
 
     copyInviteBtn.addEventListener("click", async () => {
       const url = new URL(window.location.href);
       url.searchParams.set("room", currentRoomCode);
       try {
         await navigator.clipboard.writeText(url.toString());
-        showToast("🔗 Đã copy link mời bạn!");
+        showToast("🔗 Đã copy link mời phòng 6 người!");
       } catch {
         showToast("Mã phòng: " + currentRoomCode);
       }
@@ -932,111 +1125,144 @@
       if (!code) { showToast("Nhập mã phòng 4 số!"); return; }
       if (typeof Peer === "undefined") { netStatus.textContent = "❌ Không tải được PeerJS!"; return; }
       cleanupPeer();
-      netStatus.textContent = "⏳ Đang kết nối phòng " + code + "...";
+      netStatus.textContent = "⏳ Đang vào phòng " + code + "...";
       peer = new Peer();
       peer.on("open", () => {
-        conn = peer.connect("duy-pvp-" + code, { reliable: false });
-        setupClientConnection();
+        clientConn = peer.connect("duy-arena-" + code, { reliable: false });
+        clientConn.on("open", () => {
+          netStatus.textContent = "✅ Đã vào phòng! Chờ Host bấm Bắt đầu...";
+          clientConn.send({ t: "hello", name: playerNameInput.value.trim() || "Khách" });
+        });
+        clientConn.on("data", (msg) => {
+          if (msg.t === "full") {
+            netStatus.textContent = "❌ Phòng đã đủ 6 người!";
+          } else if (msg.t === "welcome") {
+            myIndex = msg.idx;
+            isCoopMode = msg.coop;
+          } else if (msg.t === "start") {
+            isCoopMode = msg.coop;
+            startMatch(msg.coop ? "coop_client" : "pvp_client", myIndex, []);
+          } else if (msg.t === "state") {
+            if (!gameRunning) startMatch(isCoopMode ? "coop_client" : "pvp_client", myIndex, []);
+            applyHostState(msg);
+          } else if (msg.t === "fx") {
+            handleNetFx(msg);
+          }
+        });
+        clientConn.on("close", () => { showToast("Mất kết nối với Host!"); backToLobby(); });
       });
-      peer.on("error", () => {
-        netStatus.textContent = "❌ Không tìm thấy phòng " + code;
-      });
+      peer.on("error", () => { netStatus.textContent = "❌ Không tìm thấy phòng " + code; });
     });
 
-    function setupHostConnection() {
-      conn.on("open", () => {
-        const hostName = playerNameInput.value.trim() || "Host";
-        const m = pendingHostCoop ? "coop_host" : "pvp_host";
-        conn.send({ t: "welcome", hostName, coop: pendingHostCoop });
-        startMatch(m, hostName, "Đồng đội");
-      });
-      conn.on("data", (msg) => {
-        if (msg.t === "hello") players[1].name = (msg.name || "Khách").slice(0, 16);
-        else if (msg.t === "in") remoteInput = msg;
-        else if (msg.t === "rematch") resetMatch();
-      });
-      conn.on("close", () => { showToast("Người chơi kia đã thoát!"); backToLobby(); });
-    }
-
-    function setupClientConnection() {
-      conn.on("open", () => {
-        const myName = playerNameInput.value.trim() || "Khách";
-        conn.send({ t: "hello", name: myName });
-      });
-      conn.on("data", (msg) => {
-        if (msg.t === "welcome") {
-          startMatch(msg.coop ? "coop_client" : "pvp_client", msg.hostName || "Host", playerNameInput.value.trim() || "Khách");
-        } else if (msg.t === "state") {
-          applyHostState(msg);
-        } else if (msg.t === "fx") {
-          handleNetFx(msg);
+    // ===== GEOMETRY & ANTI-WALL-CLIPPING =====
+    function segmentIntersectsRect(x1, y1, x2, y2, rx, ry, rw, rh) {
+      let t0 = 0, t1 = 1;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const p = [-dx, dx, -dy, dy];
+      const q = [x1 - rx, rx + rw - x1, y1 - ry, ry + rh - y1];
+      for (let i = 0; i < 4; i++) {
+        if (p[i] === 0) {
+          if (q[i] < 0) return null;
+        } else {
+          const t = q[i] / p[i];
+          if (p[i] < 0) {
+            if (t > t1) return null;
+            if (t > t0) t0 = t;
+          } else {
+            if (t < t0) return null;
+            if (t < t1) t1 = t;
+          }
         }
-      });
-      conn.on("close", () => { showToast("Mất kết nối với Host!"); backToLobby(); });
+      }
+      return { x: x1 + t0 * dx, y: y1 + t0 * dy, t: t0 };
     }
 
-    // ===== WAVE & MATCH LOGIC =====
+    function findFirstObstacleHit(x1, y1, x2, y2) {
+      let best = null;
+      for (let i = 0; i < obstacles.length; i++) {
+        const o = obstacles[i];
+        if (o.type === "bush") continue;
+        const hit = segmentIntersectsRect(x1, y1, x2, y2, o.x, o.y, o.w, o.h);
+        if (hit && (!best || hit.t < best.t)) {
+          best = { ...hit, obsIdx: i, obs: o };
+        }
+      }
+      return best;
+    }
+
+    function resolveCircleObstacles(ent, r) {
+      ent.x = Math.max(r, Math.min(WORLD_W - r, ent.x));
+      ent.y = Math.max(r, Math.min(WORLD_H - r, ent.y));
+      for (const o of obstacles) {
+        if (o.type === "bush") continue;
+        const cx = Math.max(o.x, Math.min(ent.x, o.x + o.w));
+        const cy = Math.max(o.y, Math.min(ent.y, o.y + o.h));
+        const dx = ent.x - cx;
+        const dy = ent.y - cy;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < r * r) {
+          const dist = Math.sqrt(distSq) || 0.001;
+          const overlap = r - dist;
+          ent.x += (dx / dist) * overlap;
+          ent.y += (dy / dist) * overlap;
+        }
+      }
+    }
+
+    // ===== MATCH & WAVE SETUP =====
+    function spawnPickupsInitial() {
+      return [
+        { x: 1300, y: 900, type: "shield", active: true },
+        { x: 500, y: 400, type: "medkit", active: true },
+        { x: 2100, y: 1400, type: "medkit", active: true },
+        { x: 2080, y: 390, type: "speed", active: true },
+        { x: 500, y: 1390, type: "dmg", active: true },
+        { x: 1300, y: 320, type: "wep_7", active: true },
+        { x: 1300, y: 1480, type: "wep_8", active: true },
+      ];
+    }
+
     function spawnWave(wNum) {
       wave = wNum;
       enemies = [];
       const isBossWave = wNum % 3 === 0;
-      showToast(isBossWave ? `⚠️ ẢI ${wNum}: BOSS KHỔNG LỒ XUẤT HIỆN!` : `⚔️ Bắt đầu Ải ${wNum}!`);
-
-      const gruntCount = 3 + wNum * 2;
-      for (let i = 0; i < gruntCount; i++) {
+      showToast(isBossWave ? `⚠️ ẢI ${wNum}: BOSS KHỔNG LỒ!` : `⚔️ Ải ${wNum} bắt đầu!`);
+      const count = 4 + wNum * 2;
+      for (let i = 0; i < count; i++) {
         const kind = i % 4 === 3 ? "fast" : i % 5 === 4 ? "sniper" : "grunt";
         enemies.push({
           id: Math.random(),
           kind,
-          x: WORLD_W - 110 - Math.random() * 220,
-          y: 90 + Math.random() * (WORLD_H - 180),
+          x: WORLD_W - 140 - Math.random() * 280,
+          y: 120 + Math.random() * (WORLD_H - 240),
           r: kind === "fast" ? 15 : 18,
-          hp: kind === "fast" ? 65 + wNum * 10 : 100 + wNum * 18,
-          maxHp: kind === "fast" ? 65 + wNum * 10 : 100 + wNum * 18,
-          speed: kind === "fast" ? 3.2 : kind === "sniper" ? 1.8 : 2.3,
+          hp: kind === "fast" ? 75 + wNum * 12 : 110 + wNum * 20,
+          maxHp: kind === "fast" ? 75 + wNum * 12 : 110 + wNum * 20,
+          speed: kind === "fast" ? 3.3 : kind === "sniper" ? 1.9 : 2.4,
           angle: Math.PI,
           lastShot: performance.now() + 800 + Math.random() * 1000,
           hitFlashUntil: 0,
         });
       }
-
       if (isBossWave) {
-        const bossHp = 1100 + wNum * 350;
+        const bhp = 1400 + wNum * 420;
         enemies.push({
           id: Math.random(),
           kind: "boss",
           name: `👹 BOSS ẢI ${wNum}`,
-          x: WORLD_W - 180,
+          x: WORLD_W - 220,
           y: WORLD_H / 2,
-          r: 42,
-          hp: bossHp,
-          maxHp: bossHp,
-          speed: 1.75,
+          r: 44,
+          hp: bhp,
+          maxHp: bhp,
+          speed: 1.85,
           angle: Math.PI,
-          lastShot: performance.now() + 1000,
+          lastShot: performance.now() + 900,
           lastSpecial: performance.now() + 3000,
           hitFlashUntil: 0,
         });
       }
-    }
-
-    function resetRound() {
-      obstacles = INITIAL_OBSTACLES.map((o) => ({ ...o }));
-      bullets = [];
-      enemies = [];
-      pickups = [
-        { x: 800, y: 500, type: "shield", active: true },
-        { x: 520, y: 170, type: "medkit", active: true },
-        { x: 1080, y: 830, type: "medkit", active: true },
-      ];
-      const n0 = players[0].name;
-      const n1 = players[1].name;
-      players[0] = makePlayer(0, n0, isCoopMode);
-      players[1] = makePlayer(1, n1, isCoopMode);
-      slotRail.classList.add("locked");
-      slotMini.classList.add("locked");
-      roundPauseUntil = performance.now() + 650;
-      if (isCoopMode && mode !== "coop_client") spawnWave(1);
     }
 
     function resetMatch() {
@@ -1044,15 +1270,29 @@
       wave = 1;
       matchOver = false;
       resultModal.classList.remove("show");
-      resetRound();
+      obstacles = buildInitialObstacles();
+      bullets = [];
+      enemies = [];
+      pickups = spawnPickupsInitial();
+      players.forEach((p) => {
+        const sp = getSpawnPos(p.team, p.idx);
+        p.x = sp.x; p.y = sp.y;
+        p.hp = MAX_HP; p.shield = 25;
+        p.weapon = 2; p.ammo = WEAPONS[2].mag;
+        p.unlockedWeapons = [true, true, true, true, true, true, true, false, false];
+        p.reloadingUntil = 0; p.respawnAt = 0;
+        p.speedBuffUntil = 0; p.dmgBuffUntil = 0;
+      });
+      if (isCoopMode && !mode.endsWith("client")) spawnWave(1);
     }
 
-    function startMatch(selectedMode, name0, name1) {
+    function startMatch(selectedMode, localIdx, playerConfigs) {
       mode = selectedMode;
       isCoopMode = selectedMode.startsWith("coop");
-      myIndex = selectedMode.endsWith("client") ? 1 : 0;
-      players[0].name = name0;
-      players[1].name = name1;
+      myIndex = localIdx;
+      if (playerConfigs.length > 0) {
+        players = playerConfigs.map((cfg) => makePlayer(cfg.idx, cfg.name, cfg.team, cfg.bot));
+      }
       resetMatch();
       lobby.classList.add("hidden");
       hud.classList.add("show");
@@ -1076,96 +1316,93 @@
     }
 
     botPvpBtn.addEventListener("click", () => {
-      startMatch("pvp_bot", playerNameInput.value.trim() || "Đức Duy", "Bot AI 🤖");
+      const n = playerNameInput.value.trim() || "Đức Duy";
+      startMatch("pvp_bot", 0, [
+        { idx: 0, name: n, team: 0, bot: false },
+        { idx: 1, name: "Bot Xanh 1", team: 0, bot: true },
+        { idx: 2, name: "Bot Xanh 2", team: 0, bot: true },
+        { idx: 3, name: "Bot Đỏ 1", team: 1, bot: true },
+        { idx: 4, name: "Bot Đỏ 2", team: 1, bot: true },
+        { idx: 5, name: "Bot Đỏ 3", team: 1, bot: true },
+      ]);
     });
 
     soloBossBtn.addEventListener("click", () => {
-      startMatch("coop_solo", playerNameInput.value.trim() || "Đức Duy", "Đồng đội AI 🛡️");
+      const n = playerNameInput.value.trim() || "Đức Duy";
+      startMatch("coop_solo", 0, [
+        { idx: 0, name: n, team: 0, bot: false },
+        { idx: 1, name: "Đồng đội 1", team: 0, bot: true },
+        { idx: 2, name: "Đồng đội 2", team: 0, bot: true },
+      ]);
     });
 
     quitBtn.addEventListener("click", backToLobby);
     backLobbyBtn.addEventListener("click", backToLobby);
     rematchBtn.addEventListener("click", () => {
-      if (mode.endsWith("client") && conn) {
-        conn.send({ t: "rematch" });
+      if (mode.endsWith("client") && clientConn) {
+        clientConn.send({ t: "rematch" });
         resultModal.classList.remove("show");
       } else {
         resetMatch();
       }
     });
 
-    // ===== PHYSICS & COMBAT =====
-    function resolveCircleObstacles(ent, r) {
-      ent.x = Math.max(r, Math.min(WORLD_W - r, ent.x));
-      ent.y = Math.max(r, Math.min(WORLD_H - r, ent.y));
-      for (const o of obstacles) {
-        if (o.type === "bush") continue;
-        const cx = Math.max(o.x, Math.min(ent.x, o.x + o.w));
-        const cy = Math.max(o.y, Math.min(ent.y, o.y + o.h));
-        const dx = ent.x - cx;
-        const dy = ent.y - cy;
-        const distSq = dx * dx + dy * dy;
-        if (distSq < r * r) {
-          const dist = Math.sqrt(distSq) || 0.001;
-          const overlap = r - dist;
-          ent.x += (dx / dist) * overlap;
-          ent.y += (dy / dist) * overlap;
-        }
-      }
-    }
-
+    // ===== FX & DAMAGE =====
     function spawnParticles(x, y, color, count, speedMax = 4.5, size = 3.5) {
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
         const spd = Math.random() * speedMax + 0.8;
-        particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          r: Math.random() * size + 1.5,
-          color,
-          life: 1,
-          decay: Math.random() * 0.03 + 0.025,
-        });
+        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: Math.random() * size + 1.5, color, life: 1, decay: Math.random() * 0.03 + 0.025 });
       }
     }
 
-    function triggerExplosion(x, y) {
+    function damageObstacle(obsIdx, dmg, hitX, hitY) {
+      const o = obstacles[obsIdx];
+      if (!o) return;
+      spawnParticles(hitX, hitY, o.type === "crate" ? "#d97706" : "#fde047", 6, 3.5, 2.5);
+      if (o.type === "crate" || o.type === "barrel") {
+        o.hp -= dmg;
+        if (o.hp <= 0) {
+          const ox = o.x + o.w / 2;
+          const oy = o.y + o.h / 2;
+          const wasBarrel = o.type === "barrel";
+          obstacles.splice(obsIdx, 1);
+          if (wasBarrel) triggerExplosion(ox, oy, 155, 75);
+          else spawnParticles(ox, oy, "#b45309", 14, 4, 4);
+        }
+      }
+    }
+
+    function triggerExplosion(x, y, radius = 150, maxDmg = 85) {
       playSfx("boom");
       screenShake = Math.max(screenShake, 16);
-      spawnParticles(x, y, "#f97316", 28, 7, 6);
+      spawnParticles(x, y, "#f97316", 30, 7, 6);
       spawnParticles(x, y, "#fde047", 18, 5, 4);
       for (const p of players) {
         if (p.hp <= 0) continue;
         const dist = Math.hypot(p.x - x, p.y - y);
-        if (dist < 150) applyDamage(p, Math.round(65 * (1 - dist / 150)), -1);
+        if (dist < radius) applyDamage(p, Math.round(maxDmg * (1 - dist / radius)), -1);
       }
       if (isCoopMode) {
         for (let i = enemies.length - 1; i >= 0; i--) {
           const e = enemies[i];
           const dist = Math.hypot(e.x - x, e.y - y);
-          if (dist < 170) damageEnemy(i, Math.round(140 * (1 - dist / 170)));
+          if (dist < radius + 20) damageEnemy(i, Math.round(maxDmg * 1.6 * (1 - dist / (radius + 20))));
         }
       }
-      if (mode.endsWith("host") && conn && conn.open) conn.send({ t: "fx", kind: "boom", x, y });
+      if (mode.endsWith("host")) hostConns.forEach((c) => c.send({ t: "fx", kind: "boom", x, y }));
     }
 
     function dropLoot(x, y, isBoss) {
       const roll = Math.random();
       let type = "medkit";
-      if (isBoss) {
-        type = roll < 0.5 ? "wep_4" : "wep_5"; // Guaranteed VIP weapon drop from Boss!
-      } else if (roll < 0.25) {
-        type = "medkit";
-      } else if (roll < 0.45) {
-        type = "shield";
-      } else if (roll < 0.62) {
-        type = Math.random() < 0.5 ? "wep_4" : "wep_5";
-      } else if (roll < 0.78) {
-        type = "wep_2"; // AWM ammo/gun
-      } else {
-        return;
-      }
+      if (isBoss) type = roll < 0.5 ? "wep_7" : "wep_8";
+      else if (roll < 0.25) type = "medkit";
+      else if (roll < 0.45) type = "shield";
+      else if (roll < 0.6) type = "speed";
+      else if (roll < 0.75) type = "dmg";
+      else if (roll < 0.88) type = Math.random() < 0.5 ? "wep_7" : "wep_8";
+      else return;
       pickups.push({ x, y, type, active: true, loot: true });
     }
 
@@ -1178,23 +1415,23 @@
       playSfx("hit");
       if (e.hp <= 0) {
         const wasBoss = e.kind === "boss";
-        spawnParticles(e.x, e.y, wasBoss ? "#f59e0b" : "#ef4444", wasBoss ? 40 : 16, 6, 5);
+        spawnParticles(e.x, e.y, wasBoss ? "#f59e0b" : "#ef4444", wasBoss ? 42 : 16, 6, 5);
         dropLoot(e.x, e.y, wasBoss);
         enemies.splice(idx, 1);
         scores[0] += wasBoss ? 500 : 100;
         if (enemies.length === 0) {
           waveNextAt = performance.now() + 1800;
-          showToast(`🎉 Đã dọn sạch Ải ${wave}! Chuẩn bị Ải ${wave + 1}...`);
+          showToast(`🎉 Xong Ải ${wave}! Chuẩn bị Ải ${wave + 1}...`);
         }
       }
     }
 
     function applyDamage(target, dmg, attackerIdx) {
-      if (matchOver || performance.now() < roundPauseUntil || target.hp <= 0) return;
+      if (matchOver || target.hp <= 0) return;
       if (target.shield > 0) {
-        const absorbed = Math.min(target.shield, dmg);
-        target.shield -= absorbed;
-        dmg -= absorbed;
+        const abs = Math.min(target.shield, dmg);
+        target.shield -= abs;
+        dmg -= abs;
       }
       target.hp = Math.max(0, target.hp - dmg);
       target.hitFlashUntil = performance.now() + 110;
@@ -1202,9 +1439,9 @@
       if (target.idx === myIndex || attackerIdx === myIndex) playSfx("hit");
 
       if (target.hp <= 0) {
-        spawnParticles(target.x, target.y, "#ef4444", 26, 6, 5);
+        spawnParticles(target.x, target.y, "#ef4444", 24, 6, 5);
+        target.respawnAt = performance.now() + 3500;
         if (isCoopMode) {
-          target.reviveAt = performance.now() + 5000;
           if (players.every((pl) => pl.hp <= 0)) {
             matchOver = true;
             resultTitle.textContent = "💀 ĐỘI BẠN ĐÃ GỤC!";
@@ -1212,17 +1449,14 @@
             resultModal.classList.add("show");
           }
         } else {
-          const winnerIdx = target.idx === 0 ? 1 : 0;
-          scores[winnerIdx]++;
-          if (scores[winnerIdx] >= WIN_SCORE) {
+          const winTeam = target.team === 0 ? 1 : 0;
+          scores[winTeam]++;
+          if (scores[winTeam] >= WIN_SCORE) {
             matchOver = true;
-            const iWon = winnerIdx === myIndex;
-            resultTitle.textContent = iWon ? "🏆 CHIẾN THẮNG!" : "💀 THẤT BẠI!";
-            resultDesc.textContent = `${players[0].name} ${scores[0]} - ${scores[1]} ${players[1].name}`;
+            const myTeam = players[myIndex].team;
+            resultTitle.textContent = winTeam === myTeam ? "🏆 ĐỘI BẠN THẮNG!" : "💀 ĐỘI BẠN THUA!";
+            resultDesc.textContent = `Tỉ số: Xanh ${scores[0]} - ${scores[1]} Đỏ`;
             resultModal.classList.add("show");
-          } else {
-            showToast(`🎯 ${players[winnerIdx].name} thắng ván này!`);
-            resetRound();
           }
         }
       }
@@ -1232,11 +1466,49 @@
       if (p.hp <= 0) return;
       const w = WEAPONS[p.weapon];
       if (now < p.reloadingUntil || now - p.lastShot < w.fireRate) return;
+      const dmgMult = now < p.dmgBuffUntil ? 1.5 : 1;
+
+      if (w.melee) {
+        p.lastShot = now;
+        p.muzzleFlashUntil = now + 120;
+        slashes.push({ x: p.x, y: p.y, ang: p.angle, r: w.range, life: 1 });
+        if (p.idx === myIndex) { playSfx("slash"); screenShake = Math.max(screenShake, w.shake); }
+        const dmg = Math.round(w.dmg * dmgMult);
+
+        // Melee hits enemies or enemy players if not blocked by wall
+        if (isCoopMode) {
+          for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            const d = Math.hypot(e.x - p.x, e.y - p.y);
+            if (d <= w.range + e.r) {
+              const diff = Math.atan2(Math.sin(Math.atan2(e.y - p.y, e.x - p.x) - p.angle), Math.cos(Math.atan2(e.y - p.y, e.x - p.x) - p.angle));
+              if (Math.abs(diff) <= w.arc / 2 && !findFirstObstacleHit(p.x, p.y, e.x, e.y)) {
+                damageEnemy(i, dmg);
+              }
+            }
+          }
+        } else {
+          for (const target of players) {
+            if (target.team === p.team || target.hp <= 0) continue;
+            const d = Math.hypot(target.x - p.x, target.y - p.y);
+            if (d <= w.range + PLAYER_R) {
+              const diff = Math.atan2(Math.sin(Math.atan2(target.y - p.y, target.x - p.x) - p.angle), Math.cos(Math.atan2(target.y - p.y, target.x - p.x) - p.angle));
+              if (Math.abs(diff) <= w.arc / 2 && !findFirstObstacleHit(p.x, p.y, target.x, target.y)) {
+                applyDamage(target, dmg, p.idx);
+              }
+            }
+          }
+        }
+        return;
+      }
+
       if (p.ammo <= 0) {
         p.reloadingUntil = now + w.reloadMs;
+        p.reloadTotal = w.reloadMs;
         p.ammo = w.mag;
         return;
       }
+
       p.lastShot = now;
       p.ammo--;
       p.muzzleFlashUntil = now + 55;
@@ -1248,12 +1520,18 @@
       const tipX = p.x + Math.cos(p.angle) * (PLAYER_R + w.len);
       const tipY = p.y + Math.sin(p.angle) * (PLAYER_R + w.len);
 
-      const ejectAng = p.angle + Math.PI / 2 + (Math.random() - 0.5) * 0.4;
+      // ANTI-WALL-CLIPPING CHECK: if barrel pokes into/past a wall, hit wall immediately instead of shooting through!
+      const barrelHit = findFirstObstacleHit(p.x, p.y, tipX, tipY);
+      if (barrelHit) {
+        damageObstacle(barrelHit.obsIdx, Math.round(w.dmg * dmgMult), barrelHit.x, barrelHit.y);
+        return;
+      }
+
       shells.push({
         x: p.x + Math.cos(p.angle) * 14,
         y: p.y + Math.sin(p.angle) * 14,
-        vx: Math.cos(ejectAng) * (Math.random() * 2 + 1.5),
-        vy: Math.sin(ejectAng) * (Math.random() * 2 + 1.5),
+        vx: Math.cos(p.angle + 1.5) * (Math.random() * 2 + 1.5),
+        vy: Math.sin(p.angle + 1.5) * (Math.random() * 2 + 1.5),
         rot: Math.random() * 6,
         life: 1,
       });
@@ -1262,30 +1540,29 @@
         const ang = p.angle + (Math.random() - 0.5) * w.spread;
         bullets.push({
           owner: p.idx,
-          team: isCoopMode ? "ally" : "p" + p.idx,
+          team: p.team,
           x: tipX,
           y: tipY,
           prevX: tipX,
           prevY: tipY,
           vx: Math.cos(ang) * w.speed,
           vy: Math.sin(ang) * w.speed,
-          dmg: w.dmg,
+          dmg: Math.round(w.dmg * dmgMult),
           color: w.color,
           pierce: !!w.pierce,
-          life: 95,
+          rocket: !!w.rocket,
+          life: 110,
         });
-      }
-
-      if (mode.endsWith("host") && conn && conn.open) {
-        conn.send({ t: "fx", kind: "shoot", wep: p.weapon });
       }
     }
 
     function applyPlayerInput(p, inp, now) {
       if (p.hp <= 0) {
-        if (isCoopMode && p.reviveAt && now >= p.reviveAt && !matchOver) {
-          p.hp = Math.round(MAX_HP * 0.65);
-          p.reviveAt = 0;
+        if (p.respawnAt && now >= p.respawnAt && !matchOver) {
+          const sp = getSpawnPos(p.team, p.idx);
+          p.x = sp.x; p.y = sp.y;
+          p.hp = MAX_HP; p.shield = 25;
+          p.respawnAt = 0;
           floatTexts.push({ x: p.x, y: p.y - 24, text: "HỒI SINH!", color: "#38bdf8", life: 1 });
         }
         return;
@@ -1296,8 +1573,9 @@
         p.ammo = WEAPONS[p.weapon].mag;
         p.reloadingUntil = 0;
       }
-      if (inp.reload && p.ammo < WEAPONS[p.weapon].mag && now >= p.reloadingUntil) {
+      if (inp.reload && !WEAPONS[p.weapon].melee && p.ammo < WEAPONS[p.weapon].mag && now >= p.reloadingUntil) {
         p.reloadingUntil = now + WEAPONS[p.weapon].reloadMs;
+        p.reloadTotal = WEAPONS[p.weapon].reloadMs;
         p.ammo = WEAPONS[p.weapon].mag;
       }
       if (inp.dash && now >= p.dashCooldownUntil) {
@@ -1306,7 +1584,8 @@
         spawnParticles(p.x, p.y, "#38bdf8", 10, 3, 3);
       }
 
-      const speed = now < p.dashUntil ? 10.8 : 4.4;
+      const speedBuff = now < p.speedBuffUntil ? 1.4 : 1;
+      const speed = (now < p.dashUntil ? 11.2 : 4.5) * speedBuff;
       const len = Math.hypot(inp.mx, inp.my);
       if (len > 0.05) {
         p.x += (inp.mx / Math.max(1, len)) * speed;
@@ -1315,49 +1594,34 @@
       p.angle = inp.ang;
       resolveCircleObstacles(p, PLAYER_R);
 
-      if (inp.shoot && now >= roundPauseUntil) fireWeapon(p, now);
+      if (inp.shoot) fireWeapon(p, now);
     }
 
-    // ===== AI (PvP Bot & Co-op Teammate Bot) =====
-    let botStrafeDir = 1;
-    let botStrafeSwitch = 0;
-    function getPvpBotInput(bot, target, now) {
+    function getBotInput(bot, now) {
+      let target = null;
+      let bestD = Infinity;
+      if (isCoopMode) {
+        for (const e of enemies) {
+          const d = Math.hypot(e.x - bot.x, e.y - bot.y);
+          if (d < bestD) { bestD = d; target = e; }
+        }
+      } else {
+        for (const pl of players) {
+          if (pl.team === bot.team || pl.hp <= 0) continue;
+          const d = Math.hypot(pl.x - bot.x, pl.y - bot.y);
+          if (d < bestD) { bestD = d; target = pl; }
+        }
+      }
+      if (!target) return { mx: 0, my: 0, ang: bot.angle, shoot: false, dash: false, reload: false, wep: -1 };
       const dx = target.x - bot.x;
       const dy = target.y - bot.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      if (now > botStrafeSwitch) {
-        botStrafeDir = Math.random() > 0.5 ? 1 : -1;
-        botStrafeSwitch = now + 900 + Math.random() * 900;
-      }
-      let mx = 0, my = 0;
-      if (dist > 340) { mx = dx / dist; my = dy / dist; }
-      else if (dist < 170) { mx = -dx / dist; my = -dy / dist; }
-      else { mx = (-dy / dist) * botStrafeDir; my = (dx / dist) * botStrafeDir; }
-      return { mx, my, ang: Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.08, shoot: dist < 680, dash: bot.hp < 50 && Math.random() < 0.02, reload: false, wep: -1 };
-    }
-
-    function getCoopAllyBotInput(ally, now) {
-      if (enemies.length === 0) {
-        const dx = players[0].x - ally.x;
-        const dy = players[0].y + 60 - ally.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        return { mx: dist > 70 ? dx / dist : 0, my: dist > 70 ? dy / dist : 0, ang: ally.angle, shoot: false, dash: false, reload: false, wep: -1 };
-      }
-      let nearest = enemies[0];
-      let bestD = Infinity;
-      for (const e of enemies) {
-        const d = Math.hypot(e.x - ally.x, e.y - ally.y);
-        if (d < bestD) { bestD = d; nearest = e; }
-      }
-      const dx = nearest.x - ally.x;
-      const dy = nearest.y - ally.y;
       const dist = bestD || 1;
-      const mx = dist > 320 ? dx / dist : dist < 190 ? -dx / dist : (-dy / dist) * 0.7;
-      const my = dist > 320 ? dy / dist : dist < 190 ? -dy / dist : (dx / dist) * 0.7;
-      return { mx, my, ang: Math.atan2(dy, dx), shoot: dist < 640, dash: ally.hp < 55 && Math.random() < 0.02, reload: false, wep: -1 };
+      const blocked = !!findFirstObstacleHit(bot.x, bot.y, target.x, target.y);
+      const mx = dist > 330 ? dx / dist : dist < 170 ? -dx / dist : (-dy / dist) * (bot.idx % 2 === 0 ? 1 : -1);
+      const my = dist > 330 ? dy / dist : dist < 170 ? -dy / dist : (dx / dist) * (bot.idx % 2 === 0 ? 1 : -1);
+      return { mx, my, ang: Math.atan2(dy, dx), shoot: !blocked && dist < 700, dash: bot.hp < 50 && Math.random() < 0.02, reload: false, wep: -1 };
     }
 
-    // ===== INPUT & SIMULATION =====
     function getLocalInput() {
       let mx = joyMove.x;
       let my = joyMove.y;
@@ -1366,12 +1630,9 @@
       if (keys["KeyA"] || keys["ArrowLeft"] || touchWasd.a) mx -= 1;
       if (keys["KeyD"] || keys["ArrowRight"] || touchWasd.d) mx += 1;
 
-      const me = players[myIndex];
-      let camX = Math.max(0, Math.min(WORLD_W - canvas.width, me.x - canvas.width / 2));
-      let camY = Math.max(0, Math.min(WORLD_H - canvas.height, me.y - canvas.height / 2));
-      if (canvas.width > WORLD_W) camX = -(canvas.width - WORLD_W) / 2;
-      if (canvas.height > WORLD_H) camY = -(canvas.height - WORLD_H) / 2;
-
+      const me = players[myIndex] || players[0];
+      const camX = Math.max(0, Math.min(WORLD_W - canvas.width, me.x - canvas.width / 2));
+      const camY = Math.max(0, Math.min(WORLD_H - canvas.height, me.y - canvas.height / 2));
       let ang = me.angle;
       let shoot = mouseDown;
       if (joyAim.active) {
@@ -1380,90 +1641,95 @@
       } else if (!("ontouchstart" in window)) {
         ang = Math.atan2(mouseY + camY - me.y, mouseX + camX - me.x);
       }
-
       const inp = { mx, my, ang, shoot, dash: wantDash, reload: wantReload, wep: wantWeapon };
       wantDash = false; wantReload = false; wantWeapon = -1;
       return inp;
     }
 
     function updateSimulation(now) {
-      const p0Inp = getLocalInput();
-      applyPlayerInput(players[0], p0Inp, now);
-
-      let p1Inp;
-      if (mode === "pvp_bot") p1Inp = getPvpBotInput(players[1], players[0], now);
-      else if (mode === "coop_solo") p1Inp = getCoopAllyBotInput(players[1], now);
-      else p1Inp = remoteInput;
-
-      applyPlayerInput(players[1], p1Inp, now);
-      if (mode.endsWith("host")) {
-        remoteInput.dash = false; remoteInput.reload = false; remoteInput.wep = -1;
+      for (const p of players) {
+        let inp;
+        if (p.idx === 0) inp = getLocalInput();
+        else if (p.isBot) inp = getBotInput(p, now);
+        else {
+          inp = remoteInputs[p.idx] || { mx: 0, my: 0, ang: p.angle, shoot: false, dash: false, reload: false, wep: -1 };
+          if (remoteInputs[p.idx]) {
+            remoteInputs[p.idx].dash = false;
+            remoteInputs[p.idx].reload = false;
+            remoteInputs[p.idx].wep = -1;
+          }
+        }
+        applyPlayerInput(p, inp, now);
       }
 
-      // Wave progression & Enemies in Co-op
       if (isCoopMode && !matchOver) {
         if (enemies.length === 0 && waveNextAt > 0 && now >= waveNextAt) {
           waveNextAt = 0;
           spawnWave(wave + 1);
         }
         for (const e of enemies) {
-          const alivePlayers = players.filter((pl) => pl.hp > 0);
-          if (alivePlayers.length === 0) break;
-          let target = alivePlayers[0];
-          if (alivePlayers.length > 1 && Math.hypot(alivePlayers[1].x - e.x, alivePlayers[1].y - e.y) < Math.hypot(target.x - e.x, target.y - e.y)) {
-            target = alivePlayers[1];
+          const alive = players.filter((pl) => pl.hp > 0);
+          if (alive.length === 0) break;
+          let target = alive[0];
+          let bd = Math.hypot(target.x - e.x, target.y - e.y);
+          for (const pl of alive) {
+            const d = Math.hypot(pl.x - e.x, pl.y - e.y);
+            if (d < bd) { bd = d; target = pl; }
           }
           const dx = target.x - e.x;
           const dy = target.y - e.y;
-          const dist = Math.hypot(dx, dy) || 1;
+          const dist = bd || 1;
           e.angle = Math.atan2(dy, dx);
           if (dist > (e.kind === "boss" ? 220 : 160)) {
             e.x += (dx / dist) * e.speed;
             e.y += (dy / dist) * e.speed;
             resolveCircleObstacles(e, e.r);
           }
-
-          // Enemy firing
           const cd = e.kind === "boss" ? 950 : e.kind === "sniper" ? 1700 : 1350;
-          if (now - e.lastShot > cd && dist < 760) {
+          if (now - e.lastShot > cd && dist < 800 && !findFirstObstacleHit(e.x, e.y, target.x, target.y)) {
             e.lastShot = now;
             if (e.kind === "boss") {
-              // Fan burst of 5 bullets
               for (let k = -2; k <= 2; k++) {
                 const a = e.angle + k * 0.16;
-                bullets.push({ owner: -1, team: "enemy", x: e.x, y: e.y, prevX: e.x, prevY: e.y, vx: Math.cos(a) * 9.5, vy: Math.sin(a) * 9.5, dmg: 18, color: "#f97316", life: 110 });
+                bullets.push({ owner: -1, team: 99, x: e.x, y: e.y, prevX: e.x, prevY: e.y, vx: Math.cos(a) * 10, vy: Math.sin(a) * 10, dmg: 18, color: "#f97316", life: 120 });
               }
             } else {
-              bullets.push({ owner: -1, team: "enemy", x: e.x, y: e.y, prevX: e.x, prevY: e.y, vx: Math.cos(e.angle) * 10, vy: Math.sin(e.angle) * 10, dmg: e.kind === "sniper" ? 26 : 13, color: "#ef4444", life: 95 });
+              bullets.push({ owner: -1, team: 99, x: e.x, y: e.y, prevX: e.x, prevY: e.y, vx: Math.cos(e.angle) * 10, vy: Math.sin(e.angle) * 10, dmg: e.kind === "sniper" ? 28 : 13, color: "#ef4444", life: 100 });
             }
           }
-
-          // Boss 360 ring special
           if (e.kind === "boss" && now - e.lastSpecial > 4200) {
             e.lastSpecial = now;
             for (let k = 0; k < 12; k++) {
               const a = (Math.PI * 2 * k) / 12;
-              bullets.push({ owner: -1, team: "enemy", x: e.x, y: e.y, prevX: e.x, prevY: e.y, vx: Math.cos(a) * 7.5, vy: Math.sin(a) * 7.5, dmg: 16, color: "#facc15", life: 120 });
+              bullets.push({ owner: -1, team: 99, x: e.x, y: e.y, prevX: e.x, prevY: e.y, vx: Math.cos(a) * 7.5, vy: Math.sin(a) * 7.5, dmg: 16, color: "#facc15", life: 125 });
             }
           }
         }
       }
 
-      // Pickups & Loot
+      // Pickups & Buffs
       for (let i = pickups.length - 1; i >= 0; i--) {
         const pk = pickups[i];
         if (!pk.active) continue;
         for (const p of players) {
           if (p.hp <= 0) continue;
-          if (Math.hypot(p.x - pk.x, p.y - pk.y) < PLAYER_R + 18) {
+          if (Math.hypot(p.x - pk.x, p.y - pk.y) < PLAYER_R + 20) {
             let consumed = false;
             if (pk.type === "medkit" && p.hp < p.maxHp) {
-              p.hp = Math.min(p.maxHp, p.hp + 45);
-              floatTexts.push({ x: p.x, y: p.y - 22, text: "+45 HP", color: "#4ade80", life: 1 });
+              p.hp = Math.min(p.maxHp, p.hp + 60);
+              floatTexts.push({ x: p.x, y: p.y - 22, text: "+60 HP", color: "#4ade80", life: 1 });
               consumed = true;
             } else if (pk.type === "shield" && p.shield < MAX_SHIELD) {
-              p.shield = Math.min(MAX_SHIELD, p.shield + 45);
-              floatTexts.push({ x: p.x, y: p.y - 22, text: "+45 GIÁP", color: "#38bdf8", life: 1 });
+              p.shield = Math.min(MAX_SHIELD, p.shield + 50);
+              floatTexts.push({ x: p.x, y: p.y - 22, text: "+50 GIÁP", color: "#38bdf8", life: 1 });
+              consumed = true;
+            } else if (pk.type === "speed") {
+              p.speedBuffUntil = now + 8000;
+              floatTexts.push({ x: p.x, y: p.y - 22, text: "⚡ TỐC ĐỘ", color: "#fde047", life: 1 });
+              consumed = true;
+            } else if (pk.type === "dmg") {
+              p.dmgBuffUntil = now + 8000;
+              floatTexts.push({ x: p.x, y: p.y - 22, text: "🔥 +50% DMG", color: "#f97316", life: 1 });
               consumed = true;
             } else if (pk.type.startsWith("wep_")) {
               const wIdx = Number(pk.type.split("_")[1]);
@@ -1471,10 +1737,7 @@
               p.weapon = wIdx;
               p.ammo = WEAPONS[wIdx].mag;
               p.reloadingUntil = 0;
-              if (p.idx === myIndex) {
-                playSfx("loot");
-                showToast(`🎁 Nhặt được ${WEAPONS[wIdx].name}!`);
-              }
+              if (p.idx === myIndex) { playSfx("loot"); showToast(`🎁 Nhặt được ${WEAPONS[wIdx].name}!`); }
               floatTexts.push({ x: p.x, y: p.y - 24, text: "+ " + WEAPONS[wIdx].name, color: "#c084fc", life: 1 });
               consumed = true;
             }
@@ -1488,13 +1751,13 @@
       }
 
       pickupTimer++;
-      if (pickupTimer > 420) {
+      if (pickupTimer > 380) {
         pickupTimer = 0;
         const inactive = pickups.find((p) => !p.active && !p.loot);
         if (inactive) inactive.active = true;
       }
 
-      // Bullets
+      // Bullets with continuous swept segment collision (no tunneling through walls!)
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
         b.prevX = b.x;
@@ -1506,30 +1769,16 @@
         let remove = b.life <= 0 || b.x < 0 || b.x > WORLD_W || b.y < 0 || b.y > WORLD_H;
 
         if (!remove) {
-          for (let j = obstacles.length - 1; j >= 0; j--) {
-            const o = obstacles[j];
-            if (o.type === "bush") continue;
-            if (b.x > o.x && b.x < o.x + o.w && b.y > o.y && b.y < o.y + o.h) {
-              remove = true;
-              spawnParticles(b.x, b.y, o.type === "concrete" ? "#fde047" : "#d97706", 6, 3.5, 2.5);
-              if (o.type === "crate" || o.type === "barrel") {
-                o.hp -= b.dmg;
-                if (o.hp <= 0) {
-                  const ox = o.x + o.w / 2;
-                  const oy = o.y + o.h / 2;
-                  const wasBarrel = o.type === "barrel";
-                  obstacles.splice(j, 1);
-                  if (wasBarrel) triggerExplosion(ox, oy);
-                  else spawnParticles(ox, oy, "#b45309", 14, 4, 4);
-                }
-              }
-              break;
-            }
+          const wallHit = findFirstObstacleHit(b.prevX, b.prevY, b.x, b.y);
+          if (wallHit) {
+            remove = true;
+            if (b.rocket) triggerExplosion(wallHit.x, wallHit.y, 130, b.dmg);
+            else damageObstacle(wallHit.obsIdx, b.dmg, wallHit.x, wallHit.y);
           }
         }
 
         if (!remove) {
-          if (b.team === "enemy") {
+          if (b.team === 99) {
             for (const p of players) {
               if (p.hp > 0 && Math.hypot(b.x - p.x, b.y - p.y) < PLAYER_R + 4) {
                 remove = true;
@@ -1541,19 +1790,28 @@
           } else if (isCoopMode) {
             for (let ei = enemies.length - 1; ei >= 0; ei--) {
               const e = enemies[ei];
-              if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 4) {
+              if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + 5) {
                 if (!b.pierce) remove = true;
-                spawnParticles(b.x, b.y, "#fde047", 8, 4, 3);
-                damageEnemy(ei, b.dmg);
+                if (b.rocket) triggerExplosion(b.x, b.y, 130, b.dmg);
+                else {
+                  spawnParticles(b.x, b.y, "#fde047", 8, 4, 3);
+                  damageEnemy(ei, b.dmg);
+                }
                 if (!b.pierce) break;
               }
             }
           } else {
-            const target = players[b.owner === 0 ? 1 : 0];
-            if (Math.hypot(b.x - target.x, b.y - target.y) < PLAYER_R + 4) {
-              remove = true;
-              spawnParticles(b.x, b.y, "#ef4444", 10, 4, 3);
-              applyDamage(target, b.dmg, b.owner);
+            for (const target of players) {
+              if (target.team === b.team || target.hp <= 0) continue;
+              if (Math.hypot(b.x - target.x, b.y - target.y) < PLAYER_R + 4) {
+                if (!b.pierce) remove = true;
+                if (b.rocket) triggerExplosion(b.x, b.y, 130, b.dmg);
+                else {
+                  spawnParticles(b.x, b.y, "#ef4444", 10, 4, 3);
+                  applyDamage(target, b.dmg, b.owner);
+                }
+                if (!b.pierce) break;
+              }
             }
           }
         }
@@ -1561,66 +1819,65 @@
         if (remove) bullets.splice(i, 1);
       }
 
-      // Sync Host -> Client
-      if (mode.endsWith("host") && conn && conn.open && now - lastNetSend > 33) {
+      if (mode.endsWith("host") && hostConns.length > 0 && now - lastNetSend > 36) {
         lastNetSend = now;
-        conn.send({
+        const pkt = {
           t: "state",
           p: players.map((p) => ({
-            x: Math.round(p.x), y: Math.round(p.y), a: Number(p.angle.toFixed(2)),
-            hp: p.hp, sh: p.shield, w: p.weapon, am: p.ammo, name: p.name,
-            ul: p.unlockedWeapons, rel: p.reloadingUntil > now, mf: p.muzzleFlashUntil > now,
+            idx: p.idx, tm: p.team, x: Math.round(p.x), y: Math.round(p.y), a: Number(p.angle.toFixed(2)),
+            hp: p.hp, sh: p.shield, w: p.weapon, am: p.ammo, name: p.name, ul: p.unlockedWeapons,
+            rel: p.reloadingUntil > now, mf: p.muzzleFlashUntil > now,
+            sp: p.speedBuffUntil > now, db: p.dmgBuffUntil > now,
           })),
           obs: obstacles.map((o) => ({ id: o.id, hp: o.hp })),
           en: enemies.map((e) => ({ x: Math.round(e.x), y: Math.round(e.y), r: e.r, hp: e.hp, mhp: e.maxHp, k: e.kind, a: Number(e.angle.toFixed(2)), n: e.name })),
-          bul: bullets.map((b) => ({ x: Math.round(b.x), y: Math.round(b.y), px: Math.round(b.prevX), py: Math.round(b.prevY), c: b.color })),
+          bul: bullets.map((b) => ({ x: Math.round(b.x), y: Math.round(b.y), px: Math.round(b.prevX), py: Math.round(b.prevY), c: b.color, pr: !!b.pierce })),
           pk: pickups.map((k) => ({ x: Math.round(k.x), y: Math.round(k.y), t: k.type, a: k.active, l: !!k.loot })),
           sc: scores,
           wv: wave,
           mo: matchOver,
-        });
+        };
+        hostConns.forEach((c) => { if (c.open) c.send(pkt); });
       }
     }
 
     function applyHostState(s) {
       const now = performance.now();
-      s.p.forEach((sp, idx) => {
-        const p = players[idx];
+      players = s.p.map((sp) => {
+        const p = makePlayer(sp.idx, sp.name, sp.tm, false);
         p.x = sp.x; p.y = sp.y; p.angle = sp.a;
-        p.hp = sp.hp; p.shield = sp.sh; p.weapon = sp.w; p.ammo = sp.am; p.name = sp.name;
+        p.hp = sp.hp; p.shield = sp.sh; p.weapon = sp.w; p.ammo = sp.am;
         if (sp.ul) p.unlockedWeapons = sp.ul;
-        if (sp.rel && p.reloadingUntil < now) p.reloadingUntil = now + 500;
+        if (sp.rel) p.reloadingUntil = now + 400;
         if (sp.mf) p.muzzleFlashUntil = now + 55;
+        if (sp.sp) p.speedBuffUntil = now + 500;
+        if (sp.db) p.dmgBuffUntil = now + 500;
+        return p;
       });
+      const baseObs = buildInitialObstacles();
       const aliveIds = new Set(s.obs.map((o) => o.id));
-      obstacles = INITIAL_OBSTACLES.filter((o) => aliveIds.has(o.id)).map((o) => {
+      obstacles = baseObs.filter((o) => aliveIds.has(o.id)).map((o) => {
         const found = s.obs.find((x) => x.id === o.id);
-        return found && found.hp !== undefined ? { ...o, hp: found.hp } : { ...o };
+        return found && found.hp !== undefined ? { ...o, hp: found.hp } : o;
       });
       enemies = (s.en || []).map((e) => ({ x: e.x, y: e.y, r: e.r, hp: e.hp, maxHp: e.mhp, kind: e.k, angle: e.a, name: e.n }));
-      bullets = s.bul.map((b) => ({ x: b.x, y: b.y, prevX: b.px, prevY: b.py, color: b.c }));
+      bullets = s.bul.map((b) => ({ x: b.x, y: b.y, prevX: b.px, prevY: b.py, color: b.c, pierce: b.pr }));
       pickups = s.pk.map((k) => ({ x: k.x, y: k.y, type: k.t, active: k.a, loot: k.l }));
       scores = s.sc;
       wave = s.wv || 1;
-      if (s.mo && !matchOver) {
-        matchOver = true;
-        resultModal.classList.add("show");
-      } else if (!s.mo && matchOver) {
-        matchOver = false;
-        resultModal.classList.remove("show");
-      }
+      if (s.mo && !matchOver) { matchOver = true; resultModal.classList.add("show"); }
+      else if (!s.mo && matchOver) { matchOver = false; resultModal.classList.remove("show"); }
     }
 
     function handleNetFx(msg) {
-      if (msg.kind === "shoot") playSfx("shoot_" + msg.wep);
-      else if (msg.kind === "boom") {
+      if (msg.kind === "boom") {
         playSfx("boom");
         screenShake = Math.max(screenShake, 16);
         spawnParticles(msg.x, msg.y, "#f97316", 24, 6, 5);
       }
     }
 
-    // ===== ENHANCED TACTICAL GRAPHICS RENDERER =====
+    // ===== RENDERING =====
     function drawArena(now) {
       if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
         canvas.width = window.innerWidth;
@@ -1628,60 +1885,50 @@
       }
       const W = canvas.width;
       const H = canvas.height;
-      const me = players[myIndex];
+      const me = players[myIndex] || players[0];
 
       let camX = Math.max(0, Math.min(WORLD_W - W, me.x - W / 2));
       let camY = Math.max(0, Math.min(WORLD_H - H, me.y - H / 2));
       if (W > WORLD_W) camX = -(W - WORLD_W) / 2;
       if (H > WORLD_H) camY = -(H - WORLD_H) / 2;
+      if (screenShake > 0.2) { camX += (Math.random() - 0.5) * screenShake; camY += (Math.random() - 0.5) * screenShake; screenShake *= 0.85; }
+      else screenShake = 0;
 
-      if (screenShake > 0.2) {
-        camX += (Math.random() - 0.5) * screenShake;
-        camY += (Math.random() - 0.5) * screenShake;
-        screenShake *= 0.85;
-      } else screenShake = 0;
-
-      ctx.fillStyle = "#050811";
+      ctx.fillStyle = "#040812";
       ctx.fillRect(0, 0, W, H);
-
       ctx.save();
       ctx.translate(-camX, -camY);
 
-      // Rich Tactical Floor
-      const floorGrad = ctx.createRadialGradient(WORLD_W / 2, WORLD_H / 2, 100, WORLD_W / 2, WORLD_H / 2, 950);
-      floorGrad.addColorStop(0, "#172338");
-      floorGrad.addColorStop(1, "#0b1220");
-      ctx.fillStyle = floorGrad;
+      // Tactical Outdoor Grass + Concrete Arena Floor
+      ctx.fillStyle = "#0f1c16";
       ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-      // Tile Grid + Subtle Tech Lines
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+      // Central paved combat plaza
+      ctx.fillStyle = "#162032";
+      ctx.fillRect(720, 420, 1160, 960);
+      ctx.strokeStyle = "rgba(245, 158, 11, 0.25)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(720, 420, 1160, 960);
+
+      // Grid lines
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
       ctx.lineWidth = 1;
-      for (let x = 0; x <= WORLD_W; x += 80) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
-      }
-      for (let y = 0; y <= WORLD_H; y += 80) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+      for (let x = 0; x <= WORLD_W; x += 100) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke(); }
+      for (let y = 0; y <= WORLD_H; y += 100) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke(); }
+
+      // House interiors
+      for (const h of HOUSES) {
+        ctx.fillStyle = h.floor;
+        ctx.fillRect(h.x, h.y, h.w, h.h);
+        ctx.fillStyle = "rgba(255,255,255,0.05)";
+        ctx.font = "900 26px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(h.label, h.x + h.w / 2, h.y + h.h / 2);
       }
 
-      // Center Tactical Arena Ring & Markings
-      ctx.save();
-      ctx.strokeStyle = "rgba(245, 158, 11, 0.16)";
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(WORLD_W / 2, WORLD_H / 2, 190, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([14, 10]);
-      ctx.beginPath(); ctx.arc(WORLD_W / 2, WORLD_H / 2, 155, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(245, 158, 11, 0.08)";
-      ctx.font = "900 44px system-ui, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(isCoopMode ? `WAVE ${wave}` : "ARENA", WORLD_W / 2, WORLD_H / 2);
-      ctx.restore();
-
-      // Arena Hazard Border
+      // Arena boundary
       ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 6;
       ctx.strokeRect(0, 0, WORLD_W, WORLD_H);
 
       // Shells
@@ -1689,107 +1936,76 @@
         const s = shells[i];
         s.x += s.vx; s.y += s.vy; s.vx *= 0.88; s.vy *= 0.88; s.life -= 0.008;
         if (s.life <= 0) { shells.splice(i, 1); continue; }
-        ctx.save();
-        ctx.globalAlpha = s.life;
-        ctx.translate(s.x, s.y);
-        ctx.rotate(s.rot);
-        ctx.fillStyle = "#fbbf24";
-        ctx.fillRect(-3, -1.5, 6, 3);
-        ctx.restore();
+        ctx.save(); ctx.globalAlpha = s.life; ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+        ctx.fillStyle = "#fbbf24"; ctx.fillRect(-3, -1.5, 6, 3); ctx.restore();
       }
 
-      // Pickups & Loot Drops
+      // Pickups & Buffs
       for (const pk of pickups) {
         if (!pk.active) continue;
         const bob = Math.sin(now * 0.005) * 3.5;
-        const isWep = pk.type.startsWith("wep_");
         ctx.save();
-        ctx.fillStyle = pk.type === "medkit" ? "rgba(34, 197, 94, 0.25)" : pk.type === "shield" ? "rgba(56, 189, 248, 0.25)" : "rgba(192, 132, 252, 0.35)";
+        ctx.fillStyle = "rgba(56, 189, 248, 0.22)";
         ctx.beginPath(); ctx.arc(pk.x, pk.y + bob, 20, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = isWep ? "#c084fc" : pk.type === "medkit" ? "#4ade80" : "#38bdf8";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.font = "18px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        const icon = pk.type === "medkit" ? "❤️" : pk.type === "shield" ? "🛡️" : pk.type === "wep_4" ? "⚡" : pk.type === "wep_5" ? "🔥" : "🎯";
+        ctx.strokeStyle = pk.type.startsWith("wep_") ? "#c084fc" : "#fde047";
+        ctx.lineWidth = 2; ctx.stroke();
+        ctx.font = "18px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const icon = pk.type === "medkit" ? "❤️" : pk.type === "shield" ? "🛡️" : pk.type === "speed" ? "⚡" : pk.type === "dmg" ? "🔥" : pk.type === "wep_7" ? "🔮" : "🌀";
         ctx.fillText(icon, pk.x, pk.y + bob);
-        if (isWep) {
-          const wIdx = Number(pk.type.split("_")[1]);
-          ctx.fillStyle = "#f8fafc";
-          ctx.font = "bold 10px system-ui, sans-serif";
-          ctx.fillText(WEAPONS[wIdx].name, pk.x, pk.y + bob - 26);
-        }
         ctx.restore();
       }
 
-      // 3D-Shaded Obstacles
+      // Obstacles
       for (const o of obstacles) {
-        if (o.type === "bush") continue;
-        // Drop shadow
-        ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
-        ctx.fillRect(o.x + 6, o.y + 8, o.w, o.h);
-
-        if (o.type === "concrete") {
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(o.x, o.y, o.w, o.h);
+        if (o.type === "bush" || o.type === "tree") continue;
+        ctx.fillStyle = "rgba(0,0,0,0.4)";
+        ctx.fillRect(o.x + 5, o.y + 7, o.w, o.h);
+        if (o.type === "wall") {
           ctx.fillStyle = "#475569";
-          ctx.fillRect(o.x, o.y, o.w, Math.max(8, o.h - 6));
-          ctx.strokeStyle = "#64748b";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(o.x, o.y, o.w, o.h);
-        } else if (o.type === "crate") {
-          ctx.fillStyle = "#78350f";
           ctx.fillRect(o.x, o.y, o.w, o.h);
-          ctx.fillStyle = "#b45309";
-          ctx.fillRect(o.x + 3, o.y + 3, o.w - 6, o.h - 8);
-          ctx.strokeStyle = "#f59e0b";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(o.x + 4, o.y + 4); ctx.lineTo(o.x + o.w - 4, o.y + o.h - 4);
-          ctx.moveTo(o.x + o.w - 4, o.y + 4); ctx.lineTo(o.x + 4, o.y + o.h - 4);
-          ctx.stroke();
+          ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2; ctx.strokeRect(o.x, o.y, o.w, o.h);
+        } else if (o.type === "shield_wall") {
+          ctx.fillStyle = "#1e3a8a";
+          ctx.fillRect(o.x, o.y, o.w, o.h);
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.strokeRect(o.x, o.y, o.w, o.h);
+        } else if (o.type === "crate") {
+          ctx.fillStyle = "#92400e"; ctx.fillRect(o.x, o.y, o.w, o.h);
+          ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2; ctx.strokeRect(o.x, o.y, o.w, o.h);
         } else if (o.type === "barrel") {
-          const cx = o.x + o.w / 2;
-          const cy = o.y + o.h / 2;
-          ctx.fillStyle = "#dc2626";
-          ctx.beginPath(); ctx.arc(cx, cy, o.w / 2, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "#fca5a5";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-          ctx.fillStyle = "#fde047";
-          ctx.font = "bold 14px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
+          const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+          ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(cx, cy, o.w / 2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#fca5a5"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "#fde047"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
           ctx.fillText("⚠", cx, cy);
         }
       }
 
-      // Enemies & Boss
-      for (const e of enemies) {
+      // Katana Slash Arcs
+      for (let i = slashes.length - 1; i >= 0; i--) {
+        const s = slashes[i];
+        s.life -= 0.1;
+        if (s.life <= 0) { slashes.splice(i, 1); continue; }
         ctx.save();
-        ctx.translate(e.x, e.y);
-        // Shadow
-        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-        ctx.beginPath(); ctx.arc(3, 5, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = s.life;
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r * 0.85, s.ang - 0.9, s.ang + 0.9);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-        // HP bar
+      // Enemies
+      for (const e of enemies) {
+        ctx.save(); ctx.translate(e.x, e.y);
         const bw = e.r * 2.2;
-        ctx.fillStyle = "rgba(0,0,0,0.6)";
-        ctx.fillRect(-bw / 2, -e.r - 14, bw, 5);
+        ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(-bw / 2, -e.r - 14, bw, 5);
         ctx.fillStyle = e.kind === "boss" ? "#f59e0b" : "#ef4444";
         ctx.fillRect(-bw / 2, -e.r - 14, bw * Math.max(0, e.hp / e.maxHp), 5);
-
         ctx.rotate(e.angle);
-        ctx.fillStyle = now < e.hitFlashUntil ? "#ffffff" : e.kind === "boss" ? "#991b1b" : e.kind === "fast" ? "#ea580c" : e.kind === "sniper" ? "#7e22ce" : "#b91c1c";
+        ctx.fillStyle = now < e.hitFlashUntil ? "#ffffff" : e.kind === "boss" ? "#991b1b" : "#b91c1c";
         ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = e.kind === "boss" ? "#fde047" : "#0f172a";
-        ctx.lineWidth = e.kind === "boss" ? 4 : 2.5;
-        ctx.stroke();
-
-        // Boss horns / eyes
-        ctx.fillStyle = "#fde047";
-        ctx.fillRect(e.r * 0.45, -e.r * 0.4, 5, e.r * 0.8);
+        ctx.strokeStyle = e.kind === "boss" ? "#fde047" : "#0f172a"; ctx.lineWidth = 3; ctx.stroke();
         ctx.restore();
       }
 
@@ -1799,134 +2015,121 @@
         ctx.strokeStyle = b.color;
         ctx.lineWidth = b.pierce ? 6 : 4;
         ctx.lineCap = "round";
-        ctx.shadowColor = b.color;
-        ctx.shadowBlur = 10;
-        ctx.beginPath();
-        ctx.moveTo(b.prevX, b.prevY);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(b.prevX, b.prevY); ctx.lineTo(b.x, b.y); ctx.stroke();
         ctx.restore();
       }
 
       // Players
       for (const p of players) {
         const w = WEAPONS[p.weapon];
-        ctx.save();
-        ctx.translate(p.x, p.y);
+        ctx.save(); ctx.translate(p.x, p.y);
         if (p.hp <= 0) {
-          ctx.fillStyle = "rgba(255,255,255,0.4)";
-          ctx.font = "22px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("💀", 0, 0);
-          ctx.restore();
-          continue;
+          ctx.font = "22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("💀", 0, 0); ctx.restore(); continue;
         }
+        // HP mini bar above player
+        ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(-20, -34, 40, 4);
+        ctx.fillStyle = p.team === 0 ? "#38bdf8" : "#ef4444";
+        ctx.fillRect(-20, -34, 40 * (p.hp / MAX_HP), 4);
 
-        // Shadow
-        ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-        ctx.beginPath(); ctx.arc(3, 5, PLAYER_R, 0, Math.PI * 2); ctx.fill();
-
-        // Name tag
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "700 12px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(p.name, 0, -28);
+        ctx.fillStyle = "#f8fafc"; ctx.font = "700 11px system-ui, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(p.name, 0, -40);
 
         ctx.rotate(p.angle);
-
-        // AWM laser sight
         if (w.laser && p.idx === myIndex) {
-          ctx.strokeStyle = "rgba(239, 68, 68, 0.35)";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(6 + w.len, 0);
-          ctx.lineTo(420, 0);
-          ctx.stroke();
+          ctx.strokeStyle = "rgba(239, 68, 68, 0.35)"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(6 + w.len, 0); ctx.lineTo(420, 0); ctx.stroke();
         }
-
-        // Detailed Gun
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillRect(6, -3.5, w.len, 7);
-        ctx.fillStyle = "#1e293b";
-        ctx.fillRect(10, -2, 8, 4);
-
-        if (now < p.muzzleFlashUntil) {
+        ctx.fillStyle = w.melee ? "#38bdf8" : "#94a3b8";
+        ctx.fillRect(6, -3, w.len, w.melee ? 4 : 6);
+        if (now < p.muzzleFlashUntil && !w.melee) {
           ctx.fillStyle = "#fef08a";
-          ctx.beginPath();
-          ctx.moveTo(6 + w.len, 0);
-          ctx.lineTo(20 + w.len, -10);
-          ctx.lineTo(26 + w.len, 0);
-          ctx.lineTo(20 + w.len, 10);
-          ctx.closePath();
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(12 + w.len, 0, 8, 0, Math.PI * 2); ctx.fill();
         }
-
-        ctx.fillStyle = now < p.hitFlashUntil ? "#ffffff" : p.idx === 0 ? "#38bdf8" : isCoopMode ? "#22c55e" : "#ef4444";
+        ctx.fillStyle = now < p.hitFlashUntil ? "#fff" : p.team === 0 ? "#38bdf8" : "#ef4444";
         ctx.beginPath(); ctx.arc(0, 0, PLAYER_R, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#0f172a";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(8, -7, 6, 14);
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 3; ctx.stroke();
         ctx.restore();
       }
 
-      // Lush Bushes
+      // Trees & Bushes canopy
       for (const o of obstacles) {
-        if (o.type !== "bush") continue;
-        const bx = o.x + o.w / 2;
-        const by = o.y + o.h / 2;
-        ctx.fillStyle = "rgba(22, 101, 52, 0.85)";
-        ctx.beginPath(); ctx.arc(bx, by, o.w / 2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(34, 197, 94, 0.55)";
-        ctx.beginPath(); ctx.arc(bx - 10, by - 8, o.w * 0.28, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(bx + 12, by + 6, o.w * 0.25, 0, Math.PI * 2); ctx.fill();
+        if (o.type === "tree") {
+          const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+          ctx.fillStyle = "#78350f"; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(21, 128, 61, 0.88)"; ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(34, 197, 94, 0.55)"; ctx.beginPath(); ctx.arc(cx - 8, cy - 8, 22, 0, Math.PI * 2); ctx.fill();
+        } else if (o.type === "bush") {
+          const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+          ctx.fillStyle = "rgba(22, 101, 52, 0.78)"; ctx.beginPath(); ctx.arc(cx, cy, o.w / 2, 0, Math.PI * 2); ctx.fill();
+        }
       }
 
-      // Particles
+      // Particles & Floating texts
       for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx; pt.y += pt.vy; pt.life -= pt.decay;
+        const pt = particles[i]; pt.x += pt.vx; pt.y += pt.vy; pt.life -= pt.decay;
         if (pt.life <= 0) { particles.splice(i, 1); continue; }
-        ctx.globalAlpha = pt.life;
-        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = pt.life; ctx.fillStyle = pt.color;
         ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
       }
       ctx.globalAlpha = 1;
-
-      // Floating Texts
       for (let i = floatTexts.length - 1; i >= 0; i--) {
-        const ft = floatTexts[i];
-        ft.y -= 0.7; ft.life -= 0.025;
+        const ft = floatTexts[i]; ft.y -= 0.7; ft.life -= 0.025;
         if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
-        ctx.globalAlpha = ft.life;
-        ctx.fillStyle = ft.color;
-        ctx.font = "bold 14px system-ui, sans-serif";
-        ctx.textAlign = "center";
+        ctx.globalAlpha = ft.life; ctx.fillStyle = ft.color;
+        ctx.font = "bold 14px system-ui, sans-serif"; ctx.textAlign = "center";
         ctx.fillText(ft.text, ft.x, ft.y);
       }
       ctx.globalAlpha = 1;
       ctx.restore();
 
+      // Minimap
+      mmCtx.clearRect(0, 0, minimap.width, minimap.height);
+      const sx = minimap.width / WORLD_W;
+      const sy = minimap.height / WORLD_H;
+      mmCtx.fillStyle = "rgba(148, 163, 184, 0.25)";
+      for (const h of HOUSES) mmCtx.fillRect(h.x * sx, h.y * sy, h.w * sx, h.h * sy);
+      for (const p of players) {
+        if (p.hp <= 0) continue;
+        mmCtx.fillStyle = p.idx === myIndex ? "#fde047" : p.team === 0 ? "#38bdf8" : "#ef4444";
+        mmCtx.beginPath(); mmCtx.arc(p.x * sx, p.y * sy, p.idx === myIndex ? 3.5 : 2.5, 0, Math.PI * 2); mmCtx.fill();
+      }
+      for (const e of enemies) {
+        mmCtx.fillStyle = e.kind === "boss" ? "#f97316" : "#f87171";
+        mmCtx.beginPath(); mmCtx.arc(e.x * sx, e.y * sy, e.kind === "boss" ? 4 : 2, 0, Math.PI * 2); mmCtx.fill();
+      }
+
       // HUD Updates
-      const meP = players[myIndex];
-      const oppP = players[myIndex === 0 ? 1 : 0];
-      p1Label.textContent = meP.name;
-      p1Ammo.textContent = now < meP.reloadingUntil ? "Nạp..." : `${meP.ammo}/${WEAPONS[meP.weapon].mag}`;
-      p1HpBar.style.width = `${(meP.hp / MAX_HP) * 100}%`;
-      p1ShBar.style.width = `${(meP.shield / MAX_SHIELD) * 100}%`;
+      myNameEl.textContent = me.name;
+      myHpNum.textContent = `${me.hp}/${MAX_HP}`;
+      myHpBar.style.width = `${(me.hp / MAX_HP) * 100}%`;
+      myShBar.style.width = `${(me.shield / MAX_SHIELD) * 100}%`;
+      const dashReady = Math.min(1, 1 - Math.max(0, me.dashCooldownUntil - now) / 1400);
+      myDashBar.style.width = `${dashReady * 100}%`;
 
-      p2Label.textContent = oppP.name;
-      p2HpText.textContent = `${oppP.hp} HP`;
-      p2HpBar.style.width = `${(oppP.hp / MAX_HP) * 100}%`;
-      p2ShBar.style.width = `${(oppP.shield / MAX_SHIELD) * 100}%`;
+      let buffsHtml = "";
+      if (now < me.speedBuffUntil) buffsHtml += `<span class="buff-tag">⚡ Tốc độ</span>`;
+      if (now < me.dmgBuffUntil) buffsHtml += `<span class="buff-tag">🔥 +50% DMG</span>`;
+      buffRow.innerHTML = buffsHtml;
 
-      scorePill.textContent = isCoopMode ? `ẢI ${wave} • ${scores[0]}đ` : `${scores[myIndex]} - ${scores[myIndex === 0 ? 1 : 0]}`;
+      const curW = WEAPONS[me.weapon];
+      curWepName.textContent = curW.name;
+      if (curW.melee) {
+        curAmmoEl.textContent = "∞ Cận chiến";
+        reloadTrack.classList.remove("show");
+      } else if (now < me.reloadingUntil) {
+        curAmmoEl.textContent = "Đang nạp...";
+        reloadTrack.classList.add("show");
+        const pct = Math.min(100, Math.max(0, 100 - ((me.reloadingUntil - now) / (me.reloadTotal || curW.reloadMs)) * 100));
+        reloadFill.style.width = `${pct}%`;
+      } else {
+        curAmmoEl.textContent = `${me.ammo} / ${curW.mag}`;
+        reloadTrack.classList.remove("show");
+      }
 
-      slotRail.classList.toggle("locked", !meP.unlockedWeapons[4]);
-      slotMini.classList.toggle("locked", !meP.unlockedWeapons[5]);
-      weaponSlots.forEach((b, i) => b.classList.toggle("active", i === meP.weapon));
+      scorePill.textContent = isCoopMode ? `ẢI ${wave} • ${scores[0]}đ` : `Xanh ${scores[0]} - ${scores[1]} Đỏ`;
+      slotRail.classList.toggle("locked", !me.unlockedWeapons[7]);
+      slotMini.classList.toggle("locked", !me.unlockedWeapons[8]);
+      weaponSlots.forEach((b, i) => b.classList.toggle("active", i === me.weapon));
 
       const boss = enemies.find((e) => e.kind === "boss");
       if (boss) {
@@ -1942,27 +2145,21 @@
     function gameLoop(now) {
       if (!gameRunning) return;
       requestAnimationFrame(gameLoop);
-
-      if (!mode.endsWith("client")) {
-        updateSimulation(now);
-      } else if (conn && conn.open && now - lastNetSend > 33) {
+      if (!mode.endsWith("client")) updateSimulation(now);
+      else if (clientConn && clientConn.open && now - lastNetSend > 36) {
         lastNetSend = now;
-        conn.send({ t: "in", ...getLocalInput() });
+        clientConn.send({ t: "in", ...getLocalInput() });
       }
       drawArena(now);
     }
 
-    // ===== INPUT BINDINGS =====
+    // ===== INPUTS (FIXED NUMBER KEYS 1-9) =====
     window.addEventListener("keydown", (e) => {
       keys[e.code] = true;
       if (e.code === "Space") wantDash = true;
       if (e.code === "KeyR") wantReload = true;
-      if (e.code === "Digit1") selectWeapon(0);
-      if (e.code === "Digit2") selectWeapon(1);
-      if (e.code === "Digit3") selectWeapon(2);
-      if (e.code === "Digit4") selectWeapon(3);
-      if (e.code === "Digit5") selectWeapon(4);
-      if (e.code === "Digit6") selectWeapon(5);
+      const numMatch = (e.code || "").match(/^(?:Digit|Numpad)([1-9])$/) || (e.key || "").match(/^([1-9])$/);
+      if (numMatch) selectWeapon(Number(numMatch[1]) - 1);
     });
     window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
@@ -1971,19 +2168,21 @@
     window.addEventListener("mouseup", () => { mouseDown = false; });
 
     function selectWeapon(idx) {
-      if (players[myIndex] && players[myIndex].unlockedWeapons[idx]) wantWeapon = idx;
+      const me = players[myIndex];
+      if (!me) return;
+      if (me.unlockedWeapons[idx]) {
+        wantWeapon = idx;
+      } else {
+        showToast("🔒 Nhặt hòm đồ trên map hoặc hạ Boss để mở súng này!");
+      }
     }
     weaponSlots.forEach((btn) => {
       btn.addEventListener("click", () => { selectWeapon(Number(btn.dataset.w)); btn.blur(); });
     });
 
-    // On-screen WASD Buttons
     document.querySelectorAll(".wasd-key").forEach((btn) => {
       const dir = btn.dataset.dir;
-      const setDir = (val) => {
-        touchWasd[dir] = val;
-        btn.classList.toggle("pressed", val);
-      };
+      const setDir = (val) => { touchWasd[dir] = val; btn.classList.toggle("pressed", val); };
       btn.addEventListener("pointerdown", (e) => { e.preventDefault(); setDir(true); });
       btn.addEventListener("pointerup", () => setDir(false));
       btn.addEventListener("pointerleave", () => setDir(false));
@@ -2035,12 +2234,7 @@
     document.getElementById("btn-dash").addEventListener("pointerdown", (e) => { e.preventDefault(); wantDash = true; });
     document.getElementById("btn-reload").addEventListener("pointerdown", (e) => { e.preventDefault(); wantReload = true; });
 
-    soundBtn.addEventListener("click", () => {
-      sfxEnabled = !sfxEnabled;
-      soundBtn.textContent = sfxEnabled ? "🔊 Âm thanh" : "🔇 Tắt tiếng";
-      soundBtn.blur();
-    });
-
+    soundBtn.addEventListener("click", () => { sfxEnabled = !sfxEnabled; soundBtn.textContent = sfxEnabled ? "🔊 Tiếng" : "🔇 Tắt"; soundBtn.blur(); });
     fsBtn.addEventListener("click", () => {
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       else document.documentElement.requestFullscreen().catch(() => {});
