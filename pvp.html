@@ -2,7 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Tactical Arena 3D - Đấu Trường Sinh Tồn</title>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -225,32 +227,32 @@
     position: fixed; inset: 0; z-index: 15; pointer-events: none; display: none;
   }
   #moveZone {
-    position: absolute; left: 18px; bottom: 76px;
-    width: 136px; height: 136px; border-radius: 50%;
-    background: rgba(15, 23, 42, 0.45);
-    border: 2.5px solid rgba(56, 189, 248, 0.45);
+    position: absolute; left: 18px; bottom: 18px;
+    width: 114px; height: 114px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.42);
+    border: 2px solid rgba(56, 189, 248, 0.48);
     pointer-events: auto; touch-action: none;
   }
   #moveKnob {
     position: absolute; left: 50%; top: 50%;
-    width: 54px; height: 54px; margin: -27px 0 0 -27px;
+    width: 46px; height: 46px; margin: -23px 0 0 -23px;
     border-radius: 50%;
     background: radial-gradient(circle, #38bdf8, #0284c7);
     border: 2px solid #e0f2fe;
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
   }
   #aimZone {
-    position: absolute; right: 24px; bottom: 136px;
-    width: 110px; height: 110px; border-radius: 50%;
-    background: rgba(15, 23, 42, 0.45);
-    border: 2.5px solid rgba(248, 113, 113, 0.5);
+    position: absolute; right: 16px; bottom: 92px;
+    width: 76px; height: 76px; border-radius: 50%;
+    background: rgba(15, 23, 42, 0.42);
+    border: 2px solid rgba(248, 113, 113, 0.5);
     pointer-events: auto; touch-action: none;
     display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700; color: rgba(248, 250, 252, 0.5);
+    font-size: 10px; font-weight: 700; color: rgba(248, 250, 252, 0.55);
   }
   #aimKnob {
     position: absolute; left: 50%; top: 50%;
-    width: 44px; height: 44px; margin: -22px 0 0 -22px;
+    width: 34px; height: 34px; margin: -17px 0 0 -17px;
     border-radius: 50%;
     background: radial-gradient(circle, #f87171, #dc2626);
     border: 2px solid #fee2e2;
@@ -263,17 +265,43 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.5);
   }
   #btnFireMob {
-    right: 22px; bottom: 56px; width: 72px; height: 72px;
-    background: radial-gradient(circle, #ef4444, #991b1b); font-size: 13px;
+    right: 16px; bottom: 16px; width: 66px; height: 66px;
+    background: radial-gradient(circle, #ef4444, #991b1b); font-size: 12px;
   }
   #btnDashMob {
-    right: 112px; bottom: 68px; width: 58px; height: 58px;
-    background: radial-gradient(circle, #06b6d4, #0e7490); font-size: 11px;
+    right: 92px; bottom: 16px; width: 52px; height: 52px;
+    background: radial-gradient(circle, #06b6d4, #0e7490); font-size: 10px;
   }
   #btnReloadMob {
-    right: 144px; bottom: 136px; width: 50px; height: 50px;
-    background: radial-gradient(circle, #f59e0b, #b45309); font-size: 11px;
+    right: 92px; bottom: 76px; width: 46px; height: 46px;
+    background: radial-gradient(circle, #f59e0b, #b45309); font-size: 10px;
   }
+
+  /* MOBILE COMPACT HUD */
+  body.is-mobile .hud-top { top: 6px; left: 8px; right: 8px; gap: 6px; }
+  body.is-mobile .status-panel {
+    margin-left: 102px; min-width: 136px; padding: 5px 8px; border-radius: 8px;
+  }
+  body.is-mobile .hp-row { font-size: 10.5px; margin-bottom: 2px; }
+  body.is-mobile .bar-bg { height: 7px; margin-bottom: 3px; }
+  body.is-mobile #hudAmmoLine { font-size: 10px !important; }
+  body.is-mobile .score-panel { padding: 4px 10px; border-radius: 8px; }
+  body.is-mobile .score-big { font-size: 13px; }
+  body.is-mobile .score-sub { font-size: 9.5px; }
+  body.is-mobile .hud-btn { padding: 5px 8px; font-size: 11px; }
+  body.is-mobile #killfeed {
+    top: 44px; left: 50%; right: auto; transform: translateX(-50%);
+    align-items: center; pointer-events: none;
+  }
+  body.is-mobile .kf-item { font-size: 10px; padding: 2px 7px; opacity: 0.88; }
+  body.is-mobile #weaponBar {
+    bottom: 6px; padding: 4px; gap: 4px; border-radius: 9px;
+    max-width: calc(100vw - 296px);
+  }
+  body.is-mobile .wep-slot { min-width: 44px; padding: 3px 4px; border-radius: 6px; }
+  body.is-mobile .wep-key { font-size: 8.5px; }
+  body.is-mobile .wep-name { font-size: 9.5px; }
+  body.is-mobile .wep-ammo { font-size: 8.5px; }
 
   /* END SCREEN */
   #endModal {
@@ -413,6 +441,7 @@
     </div>
 
     <div class="top-right-btns">
+      <button class="hud-btn" onclick="toggleFullscreen()">⛶ Full</button>
       <button id="btnToggleMob" class="hud-btn" onclick="toggleMobileUI()">📱</button>
       <button class="hud-btn" onclick="exitToLobby()">🚪 Thoát</button>
     </div>
@@ -1910,9 +1939,9 @@ function renderHudOverlay() {
     hudCtx.globalAlpha = 1;
   }
 
-  // Tactical Minimap (Bottom-Left on PC, Top-Center/Left compact on Mobile)
-  const mw = 136, mh = 94;
-  const mx = 12, my = forceMobileUI ? 118 : h - mh - 14;
+  // Tactical Minimap (Bottom-Left on PC, Top-Left compact on Mobile)
+  const mw = forceMobileUI ? 96 : 136, mh = forceMobileUI ? 66 : 94;
+  const mx = forceMobileUI ? 8 : 12, my = forceMobileUI ? 6 : h - mh - 14;
   hudCtx.fillStyle = "rgba(2, 6, 23, 0.72)";
   hudCtx.strokeStyle = "rgba(56, 189, 248, 0.5)";
   hudCtx.lineWidth = 1.5;
@@ -2040,12 +2069,38 @@ function startLocal(mode) {
   enterGameUI(mode.toUpperCase().replace("_", " "));
 }
 
+function tryEnterFullscreen() {
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+    try {
+      const p = req.call(el);
+      if (p && p.then) {
+        p.then(() => {
+          try { screen.orientation?.lock?.("landscape").catch(() => {}); } catch {}
+        }).catch(() => {});
+      }
+    } catch {}
+  }
+}
+
+function toggleFullscreen() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) try { exit.call(document); } catch {}
+  } else {
+    tryEnterFullscreen();
+  }
+}
+
 function enterGameUI(modeLabel) {
   document.getElementById("lobby").style.display = "none";
   document.getElementById("endModal").style.display = "none";
   document.getElementById("gameHud").style.display = "block";
   document.getElementById("hudMode").textContent = modeLabel;
+  document.body.classList.toggle("is-mobile", forceMobileUI);
   document.getElementById("mobileControls").style.display = forceMobileUI ? "block" : "none";
+  if (forceMobileUI) tryEnterFullscreen();
   buildWeaponBar();
   gameRunning = true;
 }
@@ -2197,6 +2252,7 @@ document.getElementById("btnReloadMob").addEventListener("touchstart", e => { e.
 
 function toggleMobileUI() {
   forceMobileUI = !forceMobileUI;
+  document.body.classList.toggle("is-mobile", forceMobileUI);
   document.getElementById("mobileControls").style.display = (gameRunning && forceMobileUI) ? "block" : "none";
 }
 
