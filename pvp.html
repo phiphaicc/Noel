@@ -83,9 +83,71 @@
   }
 
   .tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     margin-bottom: 12px;
   }
+  .profile-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #020617; border: 1.5px solid #334155; border-radius: 10px;
+    padding: 7px 11px; margin-bottom: 10px; font-size: 12px; flex-wrap: wrap;
+  }
+  .gold-pill {
+    background: rgba(251, 191, 36, 0.16); color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 6px;
+    padding: 3px 8px; font-weight: 700;
+  }
+  .rank-pill {
+    background: rgba(56, 189, 248, 0.16); color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 6px;
+    padding: 3px 8px; font-weight: 700;
+  }
+  .skill-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px;
+  }
+  .skill-pick {
+    background: #020617; border: 1.5px solid #334155; border-radius: 8px;
+    padding: 6px 7px; cursor: pointer; text-align: center; color: #cbd5e1;
+    font-family: inherit; font-size: 11px; transition: 0.12s;
+  }
+  .skill-pick.active { border-color: #a855f7; background: #2e1065; color: #fff; box-shadow: 0 0 10px rgba(168, 85, 247, 0.4); }
+  .skin-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 245px; overflow-y: auto;
+  }
+  .skin-card {
+    background: #020617; border: 2px solid #334155; border-radius: 10px;
+    padding: 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .skin-card.equipped { border-color: #22c55e; background: #052e16; }
+  .skin-swatch { width: 26px; height: 26px; border-radius: 6px; border: 2px solid #fff; flex-shrink: 0; }
+
+  #comboBanner {
+    position: fixed; top: 18%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+    z-index: 25; pointer-events: none; opacity: 0; text-align: center;
+    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #comboBanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  #comboTitle {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(18px, 4vw, 30px);
+    color: #facc15; text-shadow: 0 3px 0 #b91c1c, 0 0 22px rgba(250, 204, 21, 0.85);
+  }
+  #comboSub { font-size: 13px; font-weight: 700; color: #f8fafc; text-shadow: 0 2px 4px #000; margin-top: 4px; }
+
+  #airdropBanner {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 24; pointer-events: none; display: none;
+    background: rgba(180, 83, 9, 0.9); border: 2px solid #fde047;
+    color: #fff; font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 999px;
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
+  }
+
+  #pcSkillBtn {
+    position: absolute; bottom: 82px; left: 50%; transform: translateX(-50%);
+    pointer-events: auto; background: rgba(88, 28, 135, 0.85); color: #f3e8ff;
+    border: 2px solid #c084fc; border-radius: 10px; padding: 6px 14px;
+    font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  body.is-mobile #pcSkillBtn { display: none; }
   .tab-btn {
     background: #1e293b; color: #94a3b8;
     border: 2px solid #334155; border-radius: 8px;
@@ -281,6 +343,10 @@
     right: 92px; bottom: 76px; width: 46px; height: 46px;
     background: radial-gradient(circle, #f59e0b, #b45309); font-size: 10px;
   }
+  #btnSkillMob {
+    right: 150px; bottom: 20px; width: 52px; height: 52px;
+    background: radial-gradient(circle, #a855f7, #6b21a8); font-size: 10px;
+  }
 
   /* MOBILE COMPACT HUD */
   body.is-mobile .hud-top { top: 6px; left: 8px; right: 8px; gap: 6px; }
@@ -342,6 +408,14 @@
       </div>
     </div>
 
+    <div class="profile-bar">
+      <div style="display:flex;gap:6px;align-items:center;">
+        <span id="uiRank" class="rank-pill">🎖️ Tân Binh</span>
+        <span id="uiExp" style="color:#94a3b8;font-size:11px;">0 EXP</span>
+      </div>
+      <span id="uiGold" class="gold-pill">🪙 0 Xu</span>
+    </div>
+
     <div class="input-row">
       <input id="playerName" type="text" maxlength="14" placeholder="Nhập tên chiến binh..." value="Đức Duy">
       <select id="gfxQuality" class="gfx-select" title="Chất lượng đồ họa 3D">
@@ -350,10 +424,17 @@
       </select>
     </div>
 
+    <div class="skill-row" id="skillPicker">
+      <button class="skill-pick active" data-skill="ghost" onclick="selectSkill('ghost')">👻 <b>Bóng Ma</b><br>Tàng hình + Tốc</button>
+      <button class="skill-pick" data-skill="shield" onclick="selectSkill('shield')">🛡️ <b>Khiên Năng Lượng</b><br>Bất tử 2.6s</button>
+      <button class="skill-pick" data-skill="barrage" onclick="selectSkill('barrage')">☄️ <b>Mưa Tên Lửa</b><br>3 Rocket tỏa</button>
+    </div>
+
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('solo')">🤖 CHƠI NGAY</button>
+      <button class="tab-btn active" onclick="switchTab('solo')">🤖 CHƠI</button>
       <button class="tab-btn" onclick="switchTab('online')">🌐 ONLINE</button>
-      <button class="tab-btn" onclick="switchTab('guide')">📖 HƯỚNG DẪN</button>
+      <button class="tab-btn" onclick="switchTab('shop')">🛒 SKIN</button>
+      <button class="tab-btn" onclick="switchTab('guide')">📖 MẸO</button>
     </div>
 
     <!-- TAB SOLO -->
@@ -415,6 +496,11 @@
       </div>
     </div>
 
+    <!-- TAB SHOP -->
+    <div id="tab-shop" class="tab-pane">
+      <div class="skin-grid" id="skinGrid"></div>
+    </div>
+
     <!-- TAB GUIDE -->
     <div id="tab-guide" class="tab-pane">
       <div class="guide-list">
@@ -463,8 +549,12 @@
   </div>
 
   <div id="killfeed"></div>
+  <button id="pcSkillBtn" onclick="if(players[myId])triggerSkill(players[myId])">⚡ [E] SKILL: Sẵn sàng</button>
   <div id="weaponBar"></div>
 </div>
+
+<div id="comboBanner"><div id="comboTitle">DOUBLE KILL!</div><div id="comboSub">+50 Xu</div></div>
+<div id="airdropBanner">📦 HÒM THÍNH SẮP RƠI Ở TRUNG TÂM!</div>
 
 <!-- MOBILE CONTROLS -->
 <div id="mobileControls">
@@ -473,6 +563,7 @@
   <button id="btnFireMob" class="mob-btn">🔥 BẮN</button>
   <button id="btnDashMob" class="mob-btn">⚡ DASH</button>
   <button id="btnReloadMob" class="mob-btn">🔄 NẠP</button>
+  <button id="btnSkillMob" class="mob-btn">✨ SKILL</button>
 </div>
 
 <!-- END MODAL -->
@@ -691,6 +782,22 @@ const SFX = (() => {
       tone(165, 123, 0.55, "sawtooth", 0.22, 0.05);
       noise(0.4, 400, 120, "lowpass", 0.25);
     },
+    combo(level) {
+      const base = 440 + level * 90;
+      tone(base, base * 1.25, 0.14, "triangle", 0.24, 0);
+      tone(base * 1.5, base * 2, 0.22, "triangle", 0.26, 0.08);
+    },
+    skill() {
+      tone(380, 980, 0.2, "sine", 0.24, 0);
+      noise(0.16, 1800, 3600, "bandpass", 0.22);
+    },
+    airdrop() {
+      tone(587, 587, 0.14, "sine", 0.2, 0);
+      tone(880, 880, 0.2, "sine", 0.2, 0.14);
+    },
+    bossWarn() {
+      tone(220, 440, 0.22, "sawtooth", 0.2, 0);
+    },
     matchEnd(win) {
       if (win) {
         [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.18, "triangle", 0.22, i * 0.11));
@@ -712,12 +819,114 @@ function toggleMute() {
 // Global UI click & hover sound delegation
 document.addEventListener("pointerdown", e => {
   const btn = e.target.closest("button, a.btn-2d-link, select, .wep-slot");
-  if (!btn || btn.id === "btnFireMob" || btn.id === "btnDashMob" || btn.id === "btnReloadMob") return;
+  if (!btn || btn.id === "btnFireMob" || btn.id === "btnDashMob" || btn.id === "btnReloadMob" || btn.id === "btnSkillMob") return;
   if (btn.classList.contains("tab-btn")) SFX.uiTab();
   else if (btn.classList.contains("mode-btn")) SFX.uiStart();
   else if (btn.classList.contains("wep-slot")) return;
   else SFX.uiClick();
 });
+
+// ==================== PROFILE, RANK & SKIN SHOP ====================
+const SKINS = [
+  { id: "cyber_blue", name: "Cyber Mặc Định", price: 0, armor: 0x0ea5e9, accent: 0x38bdf8, swatch: "#0ea5e9" },
+  { id: "shadow_ninja", name: "Ninja Bóng Đêm", price: 150, armor: 0x1e293b, accent: 0x22d3ee, swatch: "#1e293b" },
+  { id: "gold_emperor", name: "Hoàng Kim Giáp", price: 300, armor: 0xd97706, accent: 0xfef08a, swatch: "#f59e0b" },
+  { id: "crimson_demon", name: "Huyết Quỷ Đỏ", price: 500, armor: 0x991b1b, accent: 0xfb7185, swatch: "#dc2626" },
+  { id: "galaxy_void", name: "Tinh Vân Tím", price: 800, armor: 0x6b21a8, accent: 0xe879f9, swatch: "#9333ea" }
+];
+
+const RANKS = [
+  { min: 0, name: "🎖️ Tân Binh" },
+  { min: 150, name: "⚔️ Chiến Binh" },
+  { min: 400, name: "🛡️ Tinh Anh" },
+  { min: 800, name: "🔥 Cao Thủ" },
+  { min: 1500, name: "👑 Huyền Thoại" }
+];
+
+let PROFILE = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("tactical_arena_profile_v1") || "null");
+    if (saved && typeof saved.gold === "number") return saved;
+  } catch {}
+  return { gold: 100, exp: 0, skin: "cyber_blue", unlockedSkins: ["cyber_blue"], skill: "ghost" };
+})();
+
+function saveProfile() {
+  try { localStorage.setItem("tactical_arena_profile_v1", JSON.stringify(PROFILE)); } catch {}
+}
+
+function getRankName(exp) {
+  let r = RANKS[0].name;
+  for (const rk of RANKS) if (exp >= rk.min) r = rk.name;
+  return r;
+}
+
+function addReward(gold, exp) {
+  PROFILE.gold += gold;
+  PROFILE.exp += exp;
+  saveProfile();
+  renderProfileUI();
+}
+
+function renderProfileUI() {
+  const gEl = document.getElementById("uiGold");
+  const rEl = document.getElementById("uiRank");
+  const eEl = document.getElementById("uiExp");
+  if (gEl) gEl.textContent = `🪙 ${PROFILE.gold} Xu`;
+  if (rEl) rEl.textContent = getRankName(PROFILE.exp);
+  if (eEl) eEl.textContent = `${PROFILE.exp} EXP`;
+  document.querySelectorAll("#skillPicker .skill-pick").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.skill === PROFILE.skill);
+  });
+}
+
+function selectSkill(id) {
+  PROFILE.skill = id;
+  saveProfile();
+  renderProfileUI();
+}
+
+function renderShop() {
+  const grid = document.getElementById("skinGrid");
+  if (!grid) return;
+  grid.innerHTML = SKINS.map(s => {
+    const owned = PROFILE.unlockedSkins.includes(s.id);
+    const equipped = PROFILE.skin === s.id;
+    const btnText = equipped ? "✓ Đang dùng" : (owned ? "Trang bị" : `Mua ${s.price}🪙`);
+    return `<div class="skin-card ${equipped ? "equipped" : ""}">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="skin-swatch" style="background:${s.swatch}"></div>
+        <div>
+          <div style="font-size:12px;font-weight:700;">${s.name}</div>
+          <div style="font-size:10px;color:#94a3b8;">${s.price === 0 ? "Miễn phí" : s.price + " Xu"}</div>
+        </div>
+      </div>
+      <button class="action-btn ${equipped ? "green" : (owned ? "" : "amber")}" style="padding:5px 9px;font-size:11px;" onclick="buyOrEquipSkin('${s.id}')">${btnText}</button>
+    </div>`;
+  }).join("");
+}
+
+function buyOrEquipSkin(id) {
+  const s = SKINS.find(x => x.id === id);
+  if (!s) return;
+  if (PROFILE.unlockedSkins.includes(id)) {
+    PROFILE.skin = id;
+    saveProfile();
+    renderShop();
+    return;
+  }
+  if (PROFILE.gold >= s.price) {
+    PROFILE.gold -= s.price;
+    PROFILE.unlockedSkins.push(id);
+    PROFILE.skin = id;
+    SFX.pickup(true);
+    saveProfile();
+    renderProfileUI();
+    renderShop();
+  } else {
+    SFX.uiError();
+  }
+}
 
 // ==================== CORE CONSTANTS & WEAPONS ====================
 const WORLD_W = 2600;
@@ -769,7 +978,11 @@ let shakeAmount = 0;
 let lastFrameTime = performance.now();
 let accumulator = 0;
 let nextPickupSpawn = 0;
-let botThinkClock = 0;
+let nextAirdropAt = 0;
+let firstBloodDone = false;
+let bossTelegraphs = [];
+let airdrops = [];
+let comboTimer = null;
 
 // Inputs
 const keys = {};
@@ -1327,8 +1540,9 @@ function createUnitMesh(u) {
   const isBoss = !!u.isBoss;
   const s = isBoss ? 2.15 : 1.05;
 
-  const teamColor = u.team === "blue" ? 0x0ea5e9 : (isBoss ? 0x9333ea : 0xe11d48);
-  const accentHex = u.team === "blue" ? 0x38bdf8 : (isBoss ? 0xfacc15 : 0xfb7185);
+  const skinObj = u.id === myId ? SKINS.find(x => x.id === PROFILE.skin) : null;
+  const teamColor = skinObj ? skinObj.armor : (u.team === "blue" ? 0x0ea5e9 : (isBoss ? 0x9333ea : 0xe11d48));
+  const accentHex = skinObj ? skinObj.accent : (u.team === "blue" ? 0x38bdf8 : (isBoss ? 0xfacc15 : 0xfb7185));
   const armorMat = new THREE.MeshStandardMaterial({ color: teamColor, roughness: 0.35, metalness: 0.42 });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65, metalness: 0.2 });
   const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.65 });
@@ -1422,7 +1636,7 @@ function createUnitMesh(u) {
   bodyGrp.add(legL, legR, waist, torso, chestPlate, core, backpack, antenna, armL, armR, head, helmet, crest, visor, wepHolder);
   root.add(bodyGrp);
 
-  // Ground team ring + forward arrow
+  // Ground team ring + Skill Shield Dome + Streak Fire Ring
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.8 * s, 1.0 * s, 28),
     new THREE.MeshBasicMaterial({ color: accentHex, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
@@ -1431,8 +1645,25 @@ function createUnitMesh(u) {
   ring.position.y = 0.04;
   root.add(ring);
 
+  const shieldDome = new THREE.Mesh(
+    new THREE.SphereGeometry(1.55 * s, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.55 })
+  );
+  shieldDome.position.y = 1.3 * s;
+  shieldDome.visible = false;
+  root.add(shieldDome);
+
+  const streakRing = new THREE.Mesh(
+    new THREE.RingGeometry(1.05 * s, 1.35 * s, 24),
+    new THREE.MeshBasicMaterial({ color: 0xf97316, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+  );
+  streakRing.rotation.x = -Math.PI / 2;
+  streakRing.position.y = 0.06;
+  streakRing.visible = false;
+  root.add(streakRing);
+
   unitGroup.add(root);
-  return { root, bodyGrp, legL, legR, armL, armR, torso, wepHolder, activeWep: u.weapon, armorMat };
+  return { root, bodyGrp, legL, legR, armL, armR, torso, wepHolder, activeWep: u.weapon, armorMat, shieldDome, streakRing };
 }
 
 // ==================== 7-STEP HP BAR & UNIT CREATION ====================
@@ -1455,6 +1686,11 @@ function makeUnit(id, name, team, x, y, isBot = false, isBoss = false) {
     dashDirX: 0, dashDirY: 0,
     speedBuffUntil: 0,
     dmgBuffUntil: 0,
+    skillCdUntil: 0,
+    stealthUntil: 0,
+    invulnUntil: 0,
+    killStreak: 0,
+    lastKillAt: 0,
     alive: true,
     respawnAt: 0,
     kills: 0, deaths: 0,
@@ -1717,8 +1953,57 @@ function damageObstacle(o, dmg, attackerId) {
   }
 }
 
+function showComboBanner(title, sub, col = "#facc15") {
+  const b = document.getElementById("comboBanner");
+  const t = document.getElementById("comboTitle");
+  const s = document.getElementById("comboSub");
+  if (!b || !t || !s) return;
+  t.textContent = title;
+  t.style.color = col;
+  s.textContent = sub;
+  b.classList.add("show");
+  clearTimeout(comboTimer);
+  comboTimer = setTimeout(() => b.classList.remove("show"), 1900);
+}
+
+function triggerSkill(u) {
+  const now = performance.now();
+  if (!u.alive || now < u.skillCdUntil) return;
+  const sk = PROFILE.skill || "ghost";
+  SFX.skill();
+  if (sk === "ghost") {
+    u.skillCdUntil = now + 11000;
+    u.stealthUntil = now + 3200;
+    u.speedBuffUntil = Math.max(u.speedBuffUntil, now + 3200);
+    spawnShockwave3D(u.x, u.y, 0xa855f7, 3.2, 0.3);
+    addFloatText(u.x, u.y, "👻 BÓNG MA!", "#e879f9", true);
+  } else if (sk === "shield") {
+    u.skillCdUntil = now + 12000;
+    u.invulnUntil = now + 2600;
+    spawnShockwave3D(u.x, u.y, 0x38bdf8, 3.5, 0.3);
+    addFloatText(u.x, u.y, "🛡️ KHIÊN BẤT TỬ!", "#38bdf8", true);
+  } else {
+    u.skillCdUntil = now + 11000;
+    addFloatText(u.x, u.y, "☄️ MƯA TÊN LỬA!", "#f97316", true);
+    for (let k = -1; k <= 1; k++) {
+      const a = u.angle + k * 0.2;
+      bullets.push({
+        id: Math.random().toString(36).slice(2),
+        ownerId: u.id, team: u.team,
+        x: u.x + Math.cos(a) * 28, y: u.y + Math.sin(a) * 28,
+        vx: Math.cos(a) * 860, vy: Math.sin(a) * 860,
+        dmg: 95, color: 0xf97316, rangeLeft: 950, rocket: true, splash: 130, sniper: false
+      });
+    }
+  }
+}
+
 function applyDamage(target, amount, attackerId, kx = 0, ky = 0, knock = 90) {
   if (!target.alive) return;
+  if (performance.now() < target.invulnUntil) {
+    addFloatText(target.x, target.y - 20, "MIỄN NHIỄM!", "#38bdf8");
+    return;
+  }
   const attacker = players[attackerId];
   if (attacker && attacker.team === target.team && attacker.id !== target.id) return;
 
@@ -1753,10 +2038,30 @@ function applyDamage(target, amount, attackerId, kx = 0, ky = 0, knock = 90) {
 
     if (attacker && attacker.id !== target.id) {
       attacker.kills++;
+      const now = performance.now();
+      attacker.killStreak = (now - attacker.lastKillAt < 9000) ? attacker.killStreak + 1 : 1;
+      attacker.lastKillAt = now;
+      if (attacker.id === myId) {
+        const goldEarn = target.isBoss ? 150 : 25;
+        addReward(goldEarn, target.isBoss ? 90 : 20);
+        if (!firstBloodDone) {
+          firstBloodDone = true;
+          SFX.combo(1);
+          showComboBanner("FIRST BLOOD!", `+${goldEarn} Xu • Chiến công đầu`, "#38bdf8");
+        } else if (attacker.killStreak >= 2) {
+          const names = ["", "", "DOUBLE KILL!", "TRIPLE KILL!", "MEGA KILL!", "GODLIKE!"];
+          const label = names[Math.min(5, attacker.killStreak)];
+          SFX.combo(attacker.killStreak);
+          showComboBanner(label, `+${goldEarn} Xu • Chuỗi ${attacker.killStreak} mạng!`, "#facc15");
+        }
+      } else if (!firstBloodDone) {
+        firstBloodDone = true;
+      }
       addKillfeed(`💀 <b>${attacker.name}</b> hạ <b>${target.name}</b>`);
     } else {
       addKillfeed(`💥 <b>${target.name}</b> đã bị hạ`);
     }
+    target.killStreak = 0;
 
     if (gameMode.includes("boss")) {
       if (target.isBoss) {
@@ -2094,6 +2399,24 @@ function updateBots(dt) {
         if (bossWave === 1) bot.weapon = Math.random() < 0.55 ? 1 : 2;
         else if (bossWave === 2) bot.weapon = Math.random() < 0.6 ? 2 : 3;
         else bot.weapon = Math.random() < 0.5 ? 5 : 6;
+
+        // Boss telegraphed special attack every ~5.5s
+        if (now > (bot.botAi.nextSpecial || 0)) {
+          bot.botAi.nextSpecial = now + 5200 + Math.random() * 1800;
+          const kind = Math.random() < 0.5 ? "slam" : "nova";
+          const tx = kind === "slam" ? bestTarget.x : bot.x;
+          const ty = kind === "slam" ? bestTarget.y : bot.y;
+          const rad = kind === "slam" ? 165 : 130;
+          const ringMesh = new THREE.Mesh(
+            new THREE.RingGeometry(rad * SCALE * 0.85, rad * SCALE, 32),
+            new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+          );
+          ringMesh.rotation.x = -Math.PI / 2;
+          ringMesh.position.set(tx * SCALE, 0.14, ty * SCALE);
+          fxGroup.add(ringMesh);
+          bossTelegraphs.push({ mesh: ringMesh, bossId: bot.id, kind, x: tx, y: ty, rad, fireAt: now + 1000 });
+          SFX.bossWarn();
+        }
       } else if (Math.random() < 0.35) {
         const pool = diff < 0.5 ? [1, 2, 5] : [1, 2, 3, 5];
         bot.weapon = pool[Math.floor(Math.random() * pool.length)];
@@ -2144,6 +2467,61 @@ function stepSimulation(dt) {
   if (now > nextPickupSpawn && pickups.length < 7) {
     nextPickupSpawn = now + 7000;
     spawnPickup(450 + Math.random() * (WORLD_W - 900), 250 + Math.random() * (WORLD_H - 500));
+  }
+
+  // Spawn Airdrop Supply Crate every 26s
+  if (now > nextAirdropAt) {
+    nextAirdropAt = now + 26000;
+    const ax = WORLD_W / 2 + (Math.random() - 0.5) * 420;
+    const ay = WORLD_H / 2 + (Math.random() - 0.5) * 280;
+    const beam = new THREE.Mesh(
+      cylGeo,
+      new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.48 })
+    );
+    beam.scale.set(2.2, 34, 2.2);
+    beam.position.set(ax * SCALE, 17, ay * SCALE);
+    fxGroup.add(beam);
+    airdrops.push({ mesh: beam, x: ax, y: ay, dropAt: now + 2500 });
+    const ab = document.getElementById("airdropBanner");
+    if (ab) { ab.style.display = "block"; setTimeout(() => ab.style.display = "none", 3200); }
+    SFX.airdrop();
+  }
+  for (let i = airdrops.length - 1; i >= 0; i--) {
+    const ad = airdrops[i];
+    if (now >= ad.dropAt) {
+      fxGroup.remove(ad.mesh);
+      const vip = Math.random() < 0.5 ? "wep_7" : "wep_8";
+      spawnPickup(ad.x, ad.y, vip);
+      spawnPickup(ad.x + 36, ad.y, "shield");
+      spawnShockwave3D(ad.x, ad.y, 0xfacc15, 5.5, 0.45);
+      airdrops.splice(i, 1);
+    }
+  }
+
+  // Boss Telegraphed Special Attacks
+  for (let i = bossTelegraphs.length - 1; i >= 0; i--) {
+    const bt = bossTelegraphs[i];
+    const rem = (bt.fireAt - now) / 1000;
+    bt.mesh.material.opacity = 0.45 + Math.abs(Math.sin(now * 0.015)) * 0.45;
+    if (now >= bt.fireAt) {
+      fxGroup.remove(bt.mesh);
+      if (bt.kind === "slam") {
+        explodeAt(bt.x, bt.y, bt.rad, 45 + bossWave * 15, bt.bossId);
+      } else {
+        // 12-orb 360° Bullet Hell Nova
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2;
+          bullets.push({
+            id: Math.random().toString(36).slice(2),
+            ownerId: bt.bossId, team: "red",
+            x: bt.x + Math.cos(a) * 40, y: bt.y + Math.sin(a) * 40,
+            vx: Math.cos(a) * 520, vy: Math.sin(a) * 520,
+            dmg: 22 + bossWave * 6, color: 0xe879f9, rangeLeft: 900, rocket: false, splash: 0, sniper: false
+          });
+        }
+      }
+      bossTelegraphs.splice(i, 1);
+    }
   }
 
   // Local player input
@@ -2355,11 +2733,15 @@ function sync3DScene() {
     um.root.visible = u.alive;
     if (!u.alive) continue;
 
-    // Bush stealth check for enemies
-    if (me && u.team !== me.team && !isTargetVisibleToMe(me, u) && isInBush(u)) {
+    // Bush stealth or Ghost Skill stealth check for enemies
+    const isStealthed = performance.now() < (u.stealthUntil || 0);
+    if (me && u.team !== me.team && (isStealthed || (!isTargetVisibleToMe(me, u) && isInBush(u)))) {
       um.root.visible = false;
       continue;
     }
+    um.bodyGrp.children.forEach(() => {});
+    if (um.shieldDome) um.shieldDome.visible = performance.now() < (u.invulnUntil || 0);
+    if (um.streakRing) um.streakRing.visible = (u.killStreak || 0) >= 2;
 
     um.root.position.set(u.x * SCALE, 0, u.y * SCALE);
     um.root.rotation.y = -u.angle + Math.PI / 2;
@@ -2578,7 +2960,14 @@ function renderHudOverlay() {
     const buffs = [];
     if (performance.now() < me.speedBuffUntil) buffs.push('<span class="buff-tag">⚡ TỐC ĐỘ</span>');
     if (performance.now() < me.dmgBuffUntil) buffs.push('<span class="buff-tag">🔥 +45% DMG</span>');
+    if (performance.now() < (me.invulnUntil || 0)) buffs.push('<span class="buff-tag" style="color:#38bdf8;">🛡️ BẤT TỬ</span>');
     document.getElementById("hudBuffs").innerHTML = buffs.join("");
+
+    const skBtn = document.getElementById("pcSkillBtn");
+    const skRem = Math.ceil(((me.skillCdUntil || 0) - performance.now()) / 1000);
+    if (skBtn) skBtn.textContent = skRem > 0 ? `⏳ [E] SKILL (${skRem}s)` : `⚡ [E] SKILL: Sẵn sàng`;
+    const mobSk = document.getElementById("btnSkillMob");
+    if (mobSk) mobSk.textContent = skRem > 0 ? `${skRem}s` : `✨ SKILL`;
   }
   document.getElementById("hudScore").textContent = gameMode.includes("boss")
     ? `WAVE ${bossWave} / 3`
@@ -2626,6 +3015,10 @@ function resetWorldForMatch() {
   teamScore = { blue: 0, red: 0 };
   bossWave = 1;
   matchEnded = false;
+  firstBloodDone = false;
+  bossTelegraphs = [];
+  airdrops = [];
+  nextAirdropAt = performance.now() + 14000;
   initGround();
   buildMap();
 }
@@ -2713,9 +3106,11 @@ function enterGameUI(modeLabel) {
 function endMatch(win, title, desc) {
   matchEnded = true;
   SFX.matchEnd(win);
+  if (win) addReward(100, 80);
+  else addReward(25, 25);
   document.getElementById("endTitle").textContent = title;
   document.getElementById("endTitle").style.color = win ? "#4ade80" : "#ef4444";
-  document.getElementById("endDesc").textContent = desc;
+  document.getElementById("endDesc").textContent = `${desc} (${win ? "+100 Xu" : "+25 Xu"})`;
   document.getElementById("endModal").style.display = "flex";
 }
 
@@ -2777,6 +3172,8 @@ window.addEventListener("keydown", e => {
     if (players[myId]) triggerDash(players[myId]);
   } else if (e.code === "KeyR") {
     if (players[myId]) startReload(players[myId]);
+  } else if (e.code === "KeyE") {
+    if (players[myId]) triggerSkill(players[myId]);
   }
 });
 window.addEventListener("keyup", e => { keys[e.code] = false; });
@@ -2856,6 +3253,7 @@ document.getElementById("btnFireMob").addEventListener("touchstart", e => { e.pr
 document.getElementById("btnFireMob").addEventListener("touchend", () => { mobFireDown = false; });
 document.getElementById("btnDashMob").addEventListener("touchstart", e => { e.preventDefault(); if (players[myId]) triggerDash(players[myId]); });
 document.getElementById("btnReloadMob").addEventListener("touchstart", e => { e.preventDefault(); if (players[myId]) startReload(players[myId]); });
+document.getElementById("btnSkillMob").addEventListener("touchstart", e => { e.preventDefault(); if (players[myId]) triggerSkill(players[myId]); });
 
 function toggleMobileUI() {
   forceMobileUI = !forceMobileUI;
@@ -2866,11 +3264,15 @@ function toggleMobileUI() {
 // ==================== ONLINE PEERJS (6P) ====================
 function switchTab(name) {
   document.querySelectorAll(".tab-btn").forEach((b, i) => {
-    b.classList.toggle("active", ["solo", "online", "guide"][i] === name);
+    b.classList.toggle("active", ["solo", "online", "shop", "guide"][i] === name);
   });
   document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
   document.getElementById("tab-" + name).classList.add("active");
+  if (name === "shop") renderShop();
 }
+
+renderProfileUI();
+renderShop();
 
 function renderLobbyRoster() {
   document.getElementById("playerListBox").innerHTML = lobbyRoster.map(p =>
