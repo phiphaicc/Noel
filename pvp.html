@@ -48,16 +48,18 @@
       image-rendering: crisp-edges;
     }
 
-    /* ===== LOBBY ===== */
+    /* ===== PIXEL ART LOBBY ===== */
     .overlay {
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: radial-gradient(circle at top, rgba(24, 34, 56, 0.96), rgba(4, 7, 15, 0.99));
+      background:
+        linear-gradient(180deg, rgba(11, 20, 38, 0.94), rgba(4, 7, 15, 0.98)),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 12px;
+      padding: 10px;
       overflow-y: auto;
     }
 
@@ -65,97 +67,155 @@
 
     .card {
       width: 100%;
-      max-width: 500px;
-      background: var(--panel);
-      border: 2px solid rgba(245, 158, 11, 0.45);
-      border-radius: 16px;
-      padding: 16px 15px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.78);
+      max-width: 440px;
+      background: #0f172a;
+      border: 3px solid #f59e0b;
+      border-radius: 4px;
+      padding: 14px 13px 12px;
+      box-shadow: 0 0 0 3px #090d16, 6px 6px 0 0 #000;
     }
 
     .title {
       text-align: center;
-      font-size: 1.35rem;
+      font-size: 1.28rem;
       font-weight: 900;
-      letter-spacing: 0.5px;
+      letter-spacing: 1px;
       color: #fde047;
-      text-shadow: 2px 2px 0 #b45309;
-      margin-bottom: 3px;
+      text-shadow: 3px 3px 0 #92400e;
+      margin-bottom: 2px;
     }
 
     .subtitle {
       text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-bottom: 12px;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-bottom: 10px;
     }
 
-    .section {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      padding: 10px 11px;
-      margin-bottom: 9px;
-    }
-
-    .section-title {
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--accent);
-      margin-bottom: 7px;
-    }
-
-    .row {
+    .name-bar {
       display: flex;
+      align-items: center;
       gap: 6px;
-      margin-bottom: 6px;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 4px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
     }
 
-    .row:last-child { margin-bottom: 0; }
+    .name-tag-lbl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fde047;
+      white-space: nowrap;
+    }
 
     .input {
       flex: 1;
       min-width: 0;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
-      background: rgba(15, 23, 42, 0.92);
+      padding: 6px 8px;
+      border-radius: 3px;
+      border: 2px solid #475569;
+      background: #090d16;
       color: #fff;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
+      font-family: inherit;
+      font-weight: 700;
       outline: none;
     }
 
-    .input:focus { border-color: var(--accent); }
+    .input:focus { border-color: #f59e0b; }
 
-    .btn {
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 0.78rem;
+    .px-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .px-tab {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-bottom-width: 4px;
+      border-radius: 4px;
+      color: #94a3b8;
+      padding: 7px 4px;
+      font-size: 0.74rem;
       font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .px-tab.active {
+      background: #b45309;
+      border-color: #fde047;
+      color: #fff;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .mode-card {
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-bottom-width: 4px;
+      border-radius: 4px;
+      padding: 10px 8px;
+      text-align: left;
       cursor: pointer;
       color: #fff;
-      transition: transform 0.1s;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: transform 0.08s;
+    }
+
+    .mode-card:active { transform: translateY(2px); }
+    .mode-card strong { font-size: 0.84rem; }
+    .mode-card span { font-size: 0.67rem; opacity: 0.88; }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+
+    .row:last-child { margin-bottom: 0; }
+
+    .btn {
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-bottom-width: 4px;
+      border-radius: 4px;
+      padding: 8px 9px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      font-family: inherit;
+      cursor: pointer;
+      color: #fff;
       white-space: nowrap;
     }
 
-    .btn:active { transform: scale(0.96); }
-    .btn-amber { background: linear-gradient(180deg, #f59e0b, #b45309); }
-    .btn-blue { background: linear-gradient(180deg, #0ea5e9, #1d4ed8); }
-    .btn-green { background: linear-gradient(180deg, #22c55e, #15803d); }
-    .btn-purple { background: linear-gradient(180deg, #a855f7, #6b21a8); }
-    .btn-red { background: linear-gradient(180deg, #ef4444, #991b1b); }
-    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; }
+    .btn:active { transform: translateY(2px); }
+    .btn-amber { background: #d97706; border-color: #fbbf24; }
+    .btn-blue { background: #2563eb; border-color: #60a5fa; }
+    .btn-green { background: #16a34a; border-color: #4ade80; }
+    .btn-purple { background: #7e22ce; border-color: #c084fc; }
+    .btn-red { background: #dc2626; border-color: #f87171; }
+    .btn-ghost { background: #1e293b; border-color: #475569; color: #e2e8f0; }
 
     .room-box {
       display: none;
-      margin-top: 8px;
-      padding: 9px;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1.5px dashed rgba(56, 189, 248, 0.5);
+      margin: 7px 0;
+      padding: 8px;
+      border-radius: 4px;
+      background: #091528;
+      border: 2px dashed #38bdf8;
       text-align: center;
     }
 
@@ -164,38 +224,44 @@
     .room-code {
       font-size: 1.35rem;
       font-weight: 900;
-      letter-spacing: 4px;
-      color: var(--blue);
-      margin: 2px 0 4px;
+      letter-spacing: 5px;
+      color: #38bdf8;
+      margin: 2px 0 3px;
     }
 
     .room-players {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: #e2e8f0;
       margin-bottom: 6px;
     }
 
     .status-text {
-      font-size: 0.75rem;
-      color: #cbd5e1;
-      margin-top: 5px;
+      font-size: 0.74rem;
+      color: #fde047;
+      margin-top: 6px;
       text-align: center;
       min-height: 15px;
     }
 
     .controls-guide {
-      font-size: 0.7rem;
-      color: var(--muted);
-      line-height: 1.45;
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 4px;
+      padding: 9px;
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      line-height: 1.55;
     }
 
-    .controls-guide strong { color: #e2e8f0; }
+    .controls-guide strong { color: #fde047; }
 
     .footer-dev {
       text-align: center;
-      margin-top: 6px;
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 2px dashed #334155;
       font-size: 0.72rem;
-      color: var(--accent);
+      color: #f59e0b;
       font-weight: 800;
     }
 
@@ -219,12 +285,12 @@
     }
 
     .my-card {
-      background: rgba(10, 16, 30, 0.88);
-      border: 2px solid rgba(56, 189, 248, 0.45);
-      border-radius: 12px;
-      padding: 7px 10px;
-      min-width: 168px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      background: rgba(12, 18, 32, 0.92);
+      border: 2px solid #38bdf8;
+      border-radius: 4px;
+      padding: 6px 9px;
+      min-width: 162px;
+      box-shadow: 3px 3px 0 #000;
     }
 
     .my-header {
@@ -588,59 +654,75 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
-  <!-- LOBBY -->
+  <!-- COMPACT PIXEL-ART LOBBY -->
   <div id="lobby" class="overlay">
     <div class="card">
-      <h1 class="title">⚔️ PIXEL TACTICAL ARENA</h1>
-      <p class="subtitle">Pixel 2D • Hiệu ứng PixelFX • Phòng 1v1, 3v3 &amp; Boss Co-op/Solo</p>
+      <h1 class="title">⚔️ PIXEL ARENA 2D</h1>
+      <p class="subtitle">Bắn súng Pixel • 1v1, 3v3 Online &amp; Boss Co-op</p>
 
-      <div class="section">
-        <div class="section-title">1. Tên chiến binh</div>
-        <div class="row">
-          <input id="player-name" class="input" type="text" maxlength="14" placeholder="Nhập tên của bạn..." value="Đức Duy" />
+      <div class="name-bar">
+        <span class="name-tag-lbl">👤 TÊN:</span>
+        <input id="player-name" class="input" type="text" maxlength="14" placeholder="Nhập tên..." value="Đức Duy" />
+      </div>
+
+      <div class="px-tabs">
+        <button class="px-tab active" data-tab="solo">🤖 CHƠI NGAY</button>
+        <button class="px-tab" data-tab="online">🌐 ONLINE</button>
+        <button class="px-tab" data-tab="guide">📖 HƯỚNG DẪN</button>
+      </div>
+
+      <div id="tab-solo" class="tab-pane active">
+        <div class="mode-grid">
+          <button id="bot-1v1-btn" class="mode-card btn-green">
+            <strong>🥊 1v1 Bot AI</strong>
+            <span>Đấu tay đôi • 5 mạng</span>
+          </button>
+          <button id="bot-3v3-btn" class="mode-card btn-blue">
+            <strong>⚔️ 3v3 Bot AI</strong>
+            <span>Đấu đội 6P • 15 mạng</span>
+          </button>
+          <button id="solo-boss-btn" class="mode-card btn-red">
+            <strong>💀 Solo Boss</strong>
+            <span>1 mình vượt ải • Loot súng</span>
+          </button>
+          <button id="team-boss-btn" class="mode-card btn-purple">
+            <strong>🛡️ Team Boss</strong>
+            <span>Đi cùng 2 đồng đội AI</span>
+          </button>
         </div>
       </div>
 
-      <div class="section">
-        <div class="section-title">2. Phòng Online (Tạo phòng &amp; mời bạn)</div>
+      <div id="tab-online" class="tab-pane">
         <div class="row">
-          <button id="host-1v1-btn" class="btn btn-red" style="flex: 1;">🥊 Phòng 1v1</button>
-          <button id="host-3v3-btn" class="btn btn-amber" style="flex: 1;">⚔️ Phòng 3v3 (6P)</button>
+          <button id="host-1v1-btn" class="btn btn-red" style="flex: 1;">🥊 Tạo 1v1</button>
+          <button id="host-3v3-btn" class="btn btn-amber" style="flex: 1;">⚔️ Tạo 3v3</button>
           <button id="host-coop-btn" class="btn btn-purple" style="flex: 1;">👹 Co-op Boss</button>
         </div>
         <div id="room-box" class="room-box">
-          <div id="room-type-label" style="font-size: 0.74rem; color: #cbd5e1;">Mã phòng:</div>
+          <div id="room-type-label" style="font-size: 0.72rem; color: #cbd5e1;">Mã phòng:</div>
           <div id="room-code-display" class="room-code">----</div>
           <div id="room-players" class="room-players">Người chơi: 1</div>
           <div class="row" style="justify-content: center;">
-            <button id="copy-invite-btn" class="btn btn-ghost" style="font-size: 0.72rem; padding: 6px 10px;">🔗 Copy Link Mời</button>
+            <button id="copy-invite-btn" class="btn btn-ghost" style="font-size: 0.72rem; padding: 6px 10px;">🔗 Copy Link</button>
             <button id="start-room-btn" class="btn btn-green" style="font-size: 0.72rem; padding: 6px 12px;">▶ Bắt đầu</button>
           </div>
         </div>
-        <div class="row" style="margin-top: 7px;">
-          <input id="join-code-input" class="input" type="text" maxlength="6" placeholder="Nhập mã phòng..." />
+        <div class="row">
+          <input id="join-code-input" class="input" type="text" maxlength="6" placeholder="Nhập mã phòng 4 số..." />
           <button id="join-btn" class="btn btn-blue">Vào phòng 🚀</button>
         </div>
         <div id="net-status" class="status-text"></div>
       </div>
 
-      <div class="section">
-        <div class="section-title">3. Chơi ngay 1 mình</div>
-        <div class="row">
-          <button id="bot-1v1-btn" class="btn btn-green" style="flex: 1;">🥊 1v1 Bot AI</button>
-          <button id="bot-3v3-btn" class="btn btn-blue" style="flex: 1;">⚔️ 3v3 Bot AI</button>
-        </div>
-        <div class="row">
-          <button id="solo-boss-btn" class="btn btn-red" style="flex: 1;">💀 Solo Boss (1 mình)</button>
-          <button id="team-boss-btn" class="btn btn-purple" style="flex: 1;">🛡️ Team Bot Boss</button>
+      <div id="tab-guide" class="tab-pane">
+        <div class="controls-guide">
+          <strong>🖥️ PC:</strong> <code>WASD</code> di chuyển • Chuột ngắm &amp; bắn • <code>1–9</code> đổi vũ khí • <code>Space</code> Dash • <code>R</code> Nạp đạn<br />
+          <strong>📱 Mobile:</strong> Cần tròn trái di chuyển • Cần phải ngắm / Nút <strong>🔥 BẮN</strong> (Aim Hỗ Trợ chỉ khóa khi thấy địch trên màn hình) • <strong>DASH</strong> &amp; <strong>NẠP</strong><br />
+          <strong>🗡️ Vũ khí:</strong> Katana (chém bật đạn), Lục đôi, AK-47, Shotgun, AWM (1 viên chết), SMG, Bazooka + Loot Railgun &amp; Minigun.
         </div>
       </div>
 
-      <div class="controls-guide">
-        <strong>PC:</strong> <code>WASD</code> di chuyển • Chuột ngắm/bắn • <code>1–9</code> đổi vũ khí • <code>Space</code> Dash • <code>R</code> Nạp đạn<br />
-        <strong>Mobile:</strong> Cần tròn di chuyển 360° • Cần phải ngắm / Nút <strong>🔥 BẮN</strong> (Aim Hỗ Trợ) • <strong>DASH</strong> &amp; <strong>NẠP</strong>
-      </div>
-      <div class="footer-dev">dev Đức Duy</div>
+      <div class="footer-dev">dev Đức Duy • Pixel Art Edition</div>
     </div>
   </div>
 
@@ -1862,20 +1944,42 @@
       };
     }
 
-    // ===== AIM ASSIST & LOCAL INPUT =====
-    function findAimAssistTarget(me, rawAng, coneRad) {
+    // ===== AIM ASSIST (ONLY LOCKS VISIBLE TARGETS ON SCREEN) & LOCAL INPUT =====
+    function getBushIdAt(x, y) {
+      for (const o of obstacles) {
+        if (o.type === "bush" && x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h) return o.id;
+      }
+      return 0;
+    }
+
+    function isTargetVisibleToMe(me, t, camX, camY, viewW, viewH) {
+      const margin = 10;
+      if (t.x < camX + margin || t.x > camX + viewW - margin || t.y < camY + margin || t.y > camY + viewH - margin) {
+        return false;
+      }
+      const dist = Math.hypot(t.x - me.x, t.y - me.y);
+      const tBush = getBushIdAt(t.x, t.y);
+      if (tBush !== 0 && getBushIdAt(me.x, me.y) !== tBush && dist > 130) {
+        return false;
+      }
+      if (findFirstObstacleHit(me.x, me.y, t.x, t.y)) {
+        return false;
+      }
+      return true;
+    }
+
+    function findAimAssistTarget(me, rawAng, coneRad, camX, camY, viewW, viewH) {
       let best = null, bestScore = Infinity;
       const candidates = isCoopMode ? enemies : players.filter((pl) => pl.team !== me.team && pl.hp > 0);
       for (const t of candidates) {
+        if (!isTargetVisibleToMe(me, t, camX, camY, viewW, viewH)) continue;
         const dx = t.x - me.x, dy = t.y - me.y;
         const dist = Math.hypot(dx, dy);
-        if (dist > 840) continue;
         const angTo = Math.atan2(dy, dx);
         if (coneRad < Math.PI) {
           const diff = Math.abs(Math.atan2(Math.sin(angTo - rawAng), Math.cos(angTo - rawAng)));
           if (diff > coneRad) continue;
         }
-        if (findFirstObstacleHit(me.x, me.y, t.x, t.y)) continue;
         if (dist < bestScore) { bestScore = dist; best = { target: t, ang: angTo }; }
       }
       return best;
@@ -1889,10 +1993,12 @@
       if (keys["KeyD"] || keys["ArrowRight"]) mx += 1;
 
       const me = players[myIndex] || players[0];
-      let camX = Math.max(0, Math.min(WORLD_W - canvas.width, me.x - canvas.width / 2));
-      let camY = Math.max(0, Math.min(WORLD_H - canvas.height, me.y - canvas.height / 2));
-      if (canvas.width > WORLD_W) camX = -(canvas.width - WORLD_W) / 2;
-      if (canvas.height > WORLD_H) camY = -(canvas.height - WORLD_H) / 2;
+      const viewW = canvas.width || window.innerWidth;
+      const viewH = canvas.height || window.innerHeight;
+      let camX = Math.max(0, Math.min(WORLD_W - viewW, me.x - viewW / 2));
+      let camY = Math.max(0, Math.min(WORLD_H - viewH, me.y - viewH / 2));
+      if (viewW > WORLD_W) camX = -(viewW - WORLD_W) / 2;
+      if (viewH > WORLD_H) camY = -(viewH - WORLD_H) / 2;
 
       let ang = me.angle;
       let shoot = mouseDown || touchQuickFire;
@@ -1900,18 +2006,18 @@
 
       if (joyAim.active) {
         const rawAng = Math.atan2(joyAim.y, joyAim.x);
-        const assist = aimAssistEnabled ? findAimAssistTarget(me, rawAng, 0.65) : null;
+        const assist = aimAssistEnabled ? findAimAssistTarget(me, rawAng, 0.6, camX, camY, viewW, viewH) : null;
         if (assist) { ang = assist.ang; lockedTarget = assist.target; }
         else ang = rawAng;
         shoot = joyAim.fire || touchQuickFire;
       } else if (touchQuickFire) {
-        const assist = findAimAssistTarget(me, me.angle, Math.PI);
+        const assist = aimAssistEnabled ? findAimAssistTarget(me, me.angle, Math.PI, camX, camY, viewW, viewH) : null;
         if (assist) { ang = assist.ang; lockedTarget = assist.target; }
         else if (Math.hypot(mx, my) > 0.1) ang = Math.atan2(my, mx);
       } else if (!("ontouchstart" in window)) {
         ang = Math.atan2(mouseY + camY - me.y, mouseX + camX - me.x);
       } else if (aimAssistEnabled) {
-        const passive = findAimAssistTarget(me, me.angle, Math.PI);
+        const passive = findAimAssistTarget(me, me.angle, Math.PI, camX, camY, viewW, viewH);
         if (passive) lockedTarget = passive.target;
       }
 
@@ -2275,6 +2381,10 @@
           ctx.font = "22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("💀", p.x, p.y);
           continue;
         }
+        // Stealth bush: hide enemy players inside a bush unless player is in same bush or close
+        if (p.team !== me.team && !isTargetVisibleToMe(me, p, camX, camY, W, H) && getBushIdAt(p.x, p.y) !== 0) {
+          continue;
+        }
         const sprGroup = isCoopMode ? PLAYER_SPRITES[p.idx === myIndex ? 0 : 2] : PLAYER_SPRITES[p.team];
         const spr = sprGroup[p.moving ? walkFrame : 0];
         const wSpr = WEAPON_SPRITES[p.weapon];
@@ -2518,8 +2628,21 @@
       fsBtn.blur();
     });
 
+    // Lobby pixel tabs
+    document.querySelectorAll(".px-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".px-tab").forEach((t) => t.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        tab.classList.add("active");
+        document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
+      });
+    });
+
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("room")) joinCodeInput.value = urlParams.get("room");
+    if (urlParams.get("room")) {
+      joinCodeInput.value = urlParams.get("room");
+      document.querySelector('.px-tab[data-tab="online"]').click();
+    }
   </script>
 </body>
 </html>
