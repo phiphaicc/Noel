@@ -332,6 +332,7 @@
         <div style="font-size:11px;color:#94a3b8;margin-top:3px;">Dev Đức Duy • 9 Vũ khí • Boss Co-op • Aim Assist Chuẩn</div>
       </div>
       <div class="top-links">
+        <button id="btnMuteLobby" class="btn-2d-link" style="cursor:pointer;font-family:inherit;" onclick="toggleMute()">🔊 Âm thanh</button>
         <a class="btn-2d-link" href="pvp2d.html">👾 Bản 2D Pixel</a>
       </div>
     </div>
@@ -441,6 +442,7 @@
     </div>
 
     <div class="top-right-btns">
+      <button id="btnMuteHud" class="hud-btn" onclick="toggleMute()">🔊</button>
       <button class="hud-btn" onclick="toggleFullscreen()">⛶ Full</button>
       <button id="btnToggleMob" class="hud-btn" onclick="toggleMobileUI()">📱</button>
       <button class="hud-btn" onclick="exitToLobby()">🚪 Thoát</button>
@@ -473,6 +475,237 @@
 </div>
 
 <script>
+// ==================== WEB AUDIO SOUND ENGINE ====================
+const SFX = (() => {
+  let ctx = null;
+  let noiseBuf = null;
+  let muted = false;
+
+  function ensureCtx() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const len = ctx.sampleRate * 1.5;
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function unlock() { ensureCtx(); }
+  ["pointerdown", "touchstart", "keydown"].forEach(ev =>
+    window.addEventListener(ev, unlock, { passive: true })
+  );
+
+  function spatialVol(x, y) {
+    if (x == null || y == null) return 1;
+    const me = typeof players !== "undefined" ? players[myId] : null;
+    if (!me) return 0.7;
+    const d = Math.hypot(x - me.x, y - me.y);
+    if (d < 120) return 1.0;
+    if (d > 1400) return 0.08;
+    return Math.max(0.08, 1 - (d - 120) / 1350);
+  }
+
+  function tone(freq1, freq2, dur, type = "sine", vol = 0.2, delay = 0) {
+    const c = ensureCtx();
+    if (!c) return;
+    const t = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(Math.max(20, freq1), t);
+    if (freq2 !== freq1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq2), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(c.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  }
+
+  function noise(dur, filterFreq1, filterFreq2, filterType = "bandpass", vol = 0.25, delay = 0, q = 1) {
+    const c = ensureCtx();
+    if (!c || !noiseBuf) return;
+    const t = c.currentTime + delay;
+    const src = c.createBufferSource();
+    src.buffer = noiseBuf;
+    const flt = c.createBiquadFilter();
+    flt.type = filterType;
+    flt.Q.value = q;
+    flt.frequency.setValueAtTime(filterFreq1, t);
+    if (filterFreq2 !== filterFreq1) flt.frequency.exponentialRampToValueAtTime(Math.max(40, filterFreq2), t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(flt); flt.connect(g); g.connect(c.destination);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+
+  return {
+    get muted() { return muted; },
+    toggleMute() {
+      muted = !muted;
+      if (!muted) { ensureCtx(); this.uiClick(); }
+      return muted;
+    },
+    // UI Sounds
+    uiClick() { tone(680, 420, 0.055, "triangle", 0.14); },
+    uiTab() { tone(440, 720, 0.075, "sine", 0.13); },
+    uiHover() { tone(900, 960, 0.025, "sine", 0.04); },
+    uiStart() {
+      tone(392, 392, 0.09, "triangle", 0.18, 0);
+      tone(523, 523, 0.09, "triangle", 0.18, 0.07);
+      tone(659, 784, 0.18, "triangle", 0.22, 0.14);
+    },
+    uiNotify() {
+      tone(587, 880, 0.09, "sine", 0.15, 0);
+      tone(880, 1174, 0.12, "sine", 0.14, 0.08);
+    },
+    uiError() {
+      tone(220, 150, 0.12, "sawtooth", 0.14, 0);
+      tone(160, 110, 0.14, "sawtooth", 0.14, 0.1);
+    },
+    uiWeaponSwitch() {
+      tone(520, 780, 0.045, "square", 0.08);
+      noise(0.03, 2400, 1800, "bandpass", 0.08);
+    },
+
+    // Weapon Fire Sounds (0-8)
+    weapon(idx, x, y) {
+      const v = spatialVol(x, y);
+      if (v <= 0.05) return;
+      switch (idx) {
+        case 0: // Katana slash
+          noise(0.14, 2800, 650, "bandpass", 0.26 * v, 0, 1.8);
+          tone(920, 320, 0.11, "triangle", 0.14 * v);
+          break;
+        case 1: // Dual Pistols
+          tone(280, 75, 0.08, "triangle", 0.26 * v);
+          noise(0.07, 2200, 700, "bandpass", 0.24 * v);
+          break;
+        case 2: // AK-47
+          tone(210, 58, 0.1, "sawtooth", 0.24 * v);
+          noise(0.09, 1800, 450, "lowpass", 0.28 * v);
+          break;
+        case 3: // Shotgun
+          tone(150, 42, 0.18, "sawtooth", 0.34 * v);
+          noise(0.2, 1600, 180, "lowpass", 0.42 * v);
+          tone(600, 400, 0.04, "square", 0.08 * v, 0.18);
+          break;
+        case 4: // AWM Sniper
+          tone(190, 38, 0.26, "sawtooth", 0.38 * v);
+          noise(0.28, 3400, 220, "lowpass", 0.44 * v);
+          tone(1200, 800, 0.05, "triangle", 0.1 * v, 0.25);
+          break;
+        case 5: // SMG
+          tone(320, 95, 0.055, "square", 0.16 * v);
+          noise(0.05, 2400, 900, "bandpass", 0.18 * v);
+          break;
+        case 6: // Bazooka launch
+          tone(130, 48, 0.24, "sawtooth", 0.32 * v);
+          noise(0.28, 700, 220, "lowpass", 0.34 * v);
+          break;
+        case 7: // Railgun
+          tone(1900, 160, 0.24, "sawtooth", 0.28 * v);
+          tone(950, 2400, 0.16, "sine", 0.18 * v);
+          noise(0.14, 4000, 1200, "highpass", 0.18 * v);
+          break;
+        case 8: // Minigun
+          tone(250, 72, 0.055, "sawtooth", 0.18 * v);
+          noise(0.05, 2000, 600, "bandpass", 0.2 * v);
+          break;
+      }
+    },
+
+    slashHit() {
+      tone(1600, 620, 0.12, "triangle", 0.24);
+      noise(0.08, 3200, 1200, "highpass", 0.2);
+    },
+    deflect() {
+      tone(1450, 2400, 0.14, "sine", 0.24);
+      tone(2200, 1800, 0.1, "triangle", 0.16, 0.03);
+    },
+    dash(x, y) {
+      const v = spatialVol(x, y);
+      noise(0.16, 1200, 3200, "bandpass", 0.22 * v, 0, 1.5);
+      tone(320, 760, 0.13, "sine", 0.16 * v);
+    },
+    reload() {
+      tone(420, 560, 0.05, "square", 0.1, 0);
+      tone(680, 920, 0.06, "triangle", 0.12, 0.16);
+    },
+    emptyClick() {
+      tone(950, 700, 0.03, "square", 0.09);
+    },
+    hit(isMe) {
+      if (isMe) {
+        tone(140, 65, 0.1, "sawtooth", 0.24);
+        noise(0.06, 800, 250, "lowpass", 0.22);
+      } else {
+        tone(520, 260, 0.05, "triangle", 0.12);
+      }
+    },
+    kill() {
+      tone(587, 587, 0.08, "triangle", 0.2, 0);
+      tone(880, 1174, 0.16, "triangle", 0.22, 0.07);
+    },
+    death() {
+      tone(320, 80, 0.35, "sawtooth", 0.24);
+      noise(0.25, 900, 180, "lowpass", 0.22);
+    },
+    explosion(x, y) {
+      const v = spatialVol(x, y);
+      if (v <= 0.05) return;
+      tone(110, 28, 0.45, "sawtooth", 0.42 * v);
+      noise(0.48, 950, 90, "lowpass", 0.5 * v);
+    },
+    pickup(isVip = false) {
+      if (isVip) {
+        tone(523, 523, 0.08, "triangle", 0.2, 0);
+        tone(659, 659, 0.08, "triangle", 0.2, 0.07);
+        tone(784, 1046, 0.22, "triangle", 0.25, 0.14);
+      } else {
+        tone(660, 880, 0.08, "sine", 0.16, 0);
+        tone(880, 1180, 0.12, "sine", 0.16, 0.06);
+      }
+    },
+    bossSpawn() {
+      tone(110, 82, 0.55, "sawtooth", 0.28, 0);
+      tone(165, 123, 0.55, "sawtooth", 0.22, 0.05);
+      noise(0.4, 400, 120, "lowpass", 0.25);
+    },
+    matchEnd(win) {
+      if (win) {
+        [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.18, "triangle", 0.22, i * 0.11));
+      } else {
+        [392, 349, 311, 261].forEach((f, i) => tone(f, f * 0.96, 0.2, "sawtooth", 0.16, i * 0.13));
+      }
+    }
+  };
+})();
+
+function toggleMute() {
+  const m = SFX.toggleMute();
+  const lblLobby = document.getElementById("btnMuteLobby");
+  const lblHud = document.getElementById("btnMuteHud");
+  if (lblLobby) lblLobby.textContent = m ? "🔇 Tắt tiếng" : "🔊 Âm thanh";
+  if (lblHud) lblHud.textContent = m ? "🔇" : "🔊";
+}
+
+// Global UI click & hover sound delegation
+document.addEventListener("pointerdown", e => {
+  const btn = e.target.closest("button, a.btn-2d-link, select, .wep-slot");
+  if (!btn || btn.id === "btnFireMob" || btn.id === "btnDashMob" || btn.id === "btnReloadMob") return;
+  if (btn.classList.contains("tab-btn")) SFX.uiTab();
+  else if (btn.classList.contains("mode-btn")) SFX.uiStart();
+  else if (btn.classList.contains("wep-slot")) return;
+  else SFX.uiClick();
+});
+
 // ==================== CORE CONSTANTS & WEAPONS ====================
 const WORLD_W = 2600;
 const WORLD_H = 1800;
@@ -1237,6 +1470,7 @@ function renderKillfeed() {
 }
 
 function explodeAt(x, y, radius, dmg, attackerId) {
+  SFX.explosion(x, y);
   spawnShockwave3D(x, y, 0xf97316, radius * SCALE, 0.42);
   spawnSparks3D(x, y, 0xfacc15, 22, 14);
   shakeAmount = Math.max(shakeAmount, 0.55);
@@ -1295,6 +1529,8 @@ function applyDamage(target, amount, attackerId, kx = 0, ky = 0, knock = 90) {
 
   addFloatText(target.x, target.y - 25, `-${amount}`, amount >= 100 ? "#facc15" : "#f87171", amount >= 100);
   spawnSparks3D(target.x, target.y, 0xef4444, 6, 7);
+  if (target.id === myId) SFX.hit(true);
+  else if (attackerId === myId) SFX.hit(false);
 
   if (target.hp <= 0) {
     target.alive = false;
@@ -1302,6 +1538,9 @@ function applyDamage(target, amount, attackerId, kx = 0, ky = 0, knock = 90) {
     target.respawnAt = performance.now() + 3000;
     spawnShockwave3D(target.x, target.y, 0xef4444, 3.5, 0.35);
     spawnSparks3D(target.x, target.y, 0xf87171, 18, 12);
+
+    if (target.id === myId) SFX.death();
+    else if (attackerId === myId) SFX.kill();
 
     if (attacker && attacker.id !== target.id) {
       attacker.kills++;
@@ -1349,6 +1588,7 @@ function triggerDash(u) {
   u.dashDirY = dy;
 
   // 6-step Dash Game-Feel
+  SFX.dash(u.x, u.y);
   u.hitFlash = 0.12;
   spawnShockwave3D(u.x, u.y, 0x22d3ee, 3.2, 0.28);
   spawnSparks3D(u.x, u.y, 0x38bdf8, 10, 9);
@@ -1363,6 +1603,7 @@ function fireWeapon(u) {
 
   if (!w.melee) {
     if (u.ammo[u.weapon] <= 0) {
+      if (u.id === myId) SFX.emptyClick();
       startReload(u);
       return;
     }
@@ -1370,6 +1611,7 @@ function fireWeapon(u) {
   }
   u.lastFire = now;
   u.recoil = 0.22;
+  SFX.weapon(u.weapon, u.x, u.y);
 
   const dmgMult = now < u.dmgBuffUntil ? 1.45 : 1.0;
   const dmg = Math.round(w.dmg * dmgMult);
@@ -1405,9 +1647,11 @@ function fireWeapon(u) {
         b.vy = -b.vy * 1.2;
         b.color = 0x38bdf8;
         hitAny = true;
+        if (u.id === myId) SFX.deflect();
       }
     }
     if (hitAny && u.id === myId) {
+      SFX.slashHit();
       hitStopTimer = 0.055; // 55ms hit-stop
       shakeAmount = Math.max(shakeAmount, 0.35);
     }
@@ -1473,6 +1717,7 @@ function startReload(u) {
   const now = performance.now();
   if (now < u.reloadingUntil) return;
   u.reloadingUntil = now + w.reload;
+  if (u.id === myId) SFX.reload();
   setTimeout(() => {
     if (players[u.id]) players[u.id].ammo[u.weapon] = w.mag;
   }, w.reload);
@@ -1519,6 +1764,7 @@ function updatePickups(dt, t) {
         else if (pk.type === "wep_8") { if (!u.unlockedWeapons.includes(8)) u.unlockedWeapons.push(8); u.weapon = 8; u.ammo[8] = WEAPONS[8].mag; addFloatText(u.x, u.y, "🔥 MINIGUN!", "#fbbf24", true); }
         if (m) { envGroup.remove(m); pickupMeshes.delete(pk.id); }
         pickups.splice(i, 1);
+        if (u.id === myId) SFX.pickup(pk.type === "wep_7" || pk.type === "wep_8");
         buildWeaponBar();
         break;
       }
@@ -2031,6 +2277,7 @@ function resetWorldForMatch() {
 }
 
 function spawnBossWave() {
+  SFX.bossSpawn();
   const bx = WORLD_W - 340, by = WORLD_H / 2;
   players["boss_main"] = makeUnit("boss_main", `BOSS WAVE ${bossWave}`, "red", bx, by, true, true);
   for (let i = 1; i <= bossWave; i++) {
@@ -2107,6 +2354,7 @@ function enterGameUI(modeLabel) {
 
 function endMatch(win, title, desc) {
   matchEnded = true;
+  SFX.matchEnd(win);
   document.getElementById("endTitle").textContent = title;
   document.getElementById("endTitle").style.color = win ? "#4ade80" : "#ef4444";
   document.getElementById("endDesc").textContent = desc;
@@ -2156,6 +2404,7 @@ function buildWeaponBar() {
 function selectWeapon(idx) {
   const me = players[myId];
   if (!me || !me.unlockedWeapons.includes(idx)) return;
+  if (me.weapon !== idx) SFX.uiWeaponSwitch();
   me.weapon = idx;
   buildWeaponBar();
 }
